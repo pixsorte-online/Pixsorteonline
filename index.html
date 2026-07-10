@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sorteios Bet - Sistema de Sorteios</title>
+    <!-- Biblioteca qrcode.js para gerar QR Code -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js">
+    </script>
     <style>
         * {
             margin: 0;
@@ -216,6 +219,8 @@
             padding: 5px 15px;
             font-size: 0.8em;
             border-radius: 15px;
+            cursor: pointer;
+            border: none;
         }
 
         .btn-excluir:hover {
@@ -492,6 +497,58 @@
         .btn-participar:disabled {
             background: #ccc;
             cursor: not-allowed;
+        }
+
+        /* QR Code */
+        .qrcode-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+
+        .qrcode-box {
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            display: inline-block;
+        }
+
+        .pix-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .pix-chave {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 1.1em;
+            margin: 10px 0;
+            word-break: break-all;
+        }
+
+        .btn-copiar {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+            transition: all 0.3s;
+        }
+
+        .btn-copiar:hover {
+            background: #764ba2;
+            transform: scale(1.05);
         }
 
         /* POPUP DE ALERTA */
@@ -858,6 +915,12 @@
             border: 1px solid #f5c6cb;
         }
 
+        .mensagem-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
         .chat-container {
             display: flex;
             flex-direction: column;
@@ -1199,6 +1262,20 @@
             margin-left: 5px;
         }
 
+        .painel-staff-info {
+            background: linear-gradient(135deg, #6c5ce7, #a855f7);
+            color: white;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .painel-staff-info h3 {
+            color: white;
+            margin: 0 0 10px 0;
+        }
+
         @media (max-width: 768px) {
             .form-row { grid-template-columns: 1fr; }
             .header { flex-direction: column; text-align: center; }
@@ -1231,11 +1308,6 @@
             </button>
         </div>
     </div>
-
-    <!-- Áudio para o alarme -->
-    <audio id="alarmeSom" preload="auto">
-        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACAf39/f4B/f3+AgH9/f3+AgIB/f3+AgIB/gH9/f4CAgH9/f3+AgIB/f3+AgIB/f39/gICAf39/f4CAgH9/f3+AgIB/f3+AgIB/gH9/f4CAgH9/f3+AgIB/f3+AgIB/f39/gICAf39/f4CAgA==" type="audio/wav">
-    </audio>
 
     <div class="container">
         <div class="header">
@@ -1274,9 +1346,9 @@
     </div>
 
     <!-- Botão ADM discreto -->
-    <button class="btn btn-admin" onclick="abrirLoginADM()" title="Área Administrativa">⚙️</button>
+    <button class="btn btn-admin" onclick="abrirLoginADM()" title="Área Administrativa/Staff">⚙️</button>
 
-    <!-- Modal VIP -->
+    <!-- Modal VIP com QR Code PIX -->
     <div class="modal" id="modalVip">
         <div class="modal-content">
             <h2>👑 Torne-se VIP</h2>
@@ -1291,8 +1363,24 @@
                     <p style="font-size: 1.1em; margin: 10px 0;">💰 Economia garantida em todos os sorteios</p>
                 </div>
                 <p style="color: #666; margin: 15px 0;">Valor único: <strong style="color: #FFD700; font-size: 1.5em;">R$ 29,90</strong></p>
+                
+                <!-- QR Code PIX -->
+                <div class="qrcode-container">
+                    <h4 style="margin-bottom: 15px;">📱 Pague com PIX</h4>
+                    <div class="qrcode-box" id="qrcodeVip"></div>
+                    <div class="pix-info">
+                        <p><strong>Chave PIX (CPF):</strong></p>
+                        <p class="pix-chave" id="pixChaveVip">061.566.411-30</p>
+                        <button class="btn-copiar" onclick="copiarPix('06156641130', 'mensagemVip')">📋 Copiar Chave PIX</button>
+                    </div>
+                    <p style="margin-top: 15px; color: #666; font-size: 0.9em;">
+                        Após o pagamento, envie o comprovante no WhatsApp para ativação imediata!
+                    </p>
+                    <button class="btn-whatsapp" onclick="enviarComprovanteVip()">
+                        📱 Enviar Comprovante
+                    </button>
+                </div>
             </div>
-            <button class="btn-whatsapp" onclick="solicitarVip()">📱 Quero ser VIP - Chamar no WhatsApp</button>
             <button class="btn-close" onclick="fecharModal('modalVip')">Fechar</button>
         </div>
     </div>
@@ -1310,15 +1398,33 @@
         </div>
     </div>
 
-    <!-- Modal Adicionar Créditos -->
+    <!-- Modal Adicionar Créditos com QR Code PIX -->
     <div class="modal" id="modalCreditos">
         <div class="modal-content">
-            <h2>💳 Adicionar Créditos</h2>
+            <h2>💳 Comprar Créditos</h2>
             <div id="mensagemCreditos"></div>
             <div class="form-group"><label>Seu usuário</label><input type="text" id="creditosUsuario" readonly></div>
-            <div class="form-group"><label>Valor desejado (R$)</label><input type="number" id="creditosValor" placeholder="Ex: 50.00" step="0.01" min="1"></div>
+            <div class="form-group"><label>Valor desejado (R$)</label><input type="number" id="creditosValor" placeholder="Ex: 50.00" step="0.01" min="1" oninput="atualizarQRCodeCredito()"></div>
             <div class="form-group"><label>Quantidade de créditos</label><input type="text" id="creditosQuantidade" readonly></div>
-            <button class="btn-whatsapp" onclick="enviarWhatsApp()">📱 Solicitar via WhatsApp</button>
+            
+            <!-- QR Code PIX para Créditos -->
+            <div class="qrcode-container" id="qrcodeContainerCredito" style="display: none;">
+                <h4 style="margin-bottom: 15px;">📱 Pague com PIX</h4>
+                <div class="qrcode-box" id="qrcodeCredito"></div>
+                <div class="pix-info">
+                    <p><strong>Chave PIX (CPF):</strong></p>
+                    <p class="pix-chave">061.566.411-30</p>
+                    <p><strong>Valor:</strong> <span id="pixValorCredito" style="color: #28a745; font-size: 1.2em;">R$ 0,00</span></p>
+                    <button class="btn-copiar" onclick="copiarPix('06156641130', 'mensagemCreditos')">📋 Copiar Chave PIX</button>
+                </div>
+                <p style="margin-top: 15px; color: #666; font-size: 0.9em;">
+                    Após o pagamento, envie o comprovante no WhatsApp para receber seus créditos!
+                </p>
+                <button class="btn-whatsapp" onclick="enviarComprovanteCreditos()">
+                    📱 Enviar Comprovante
+                </button>
+            </div>
+            
             <button class="btn-close" onclick="fecharModal('modalCreditos')">Fechar</button>
         </div>
     </div>
@@ -1339,14 +1445,14 @@
         </div>
     </div>
 
-    <!-- Modal de Login ADM -->
+    <!-- Modal de Login ADM/Staff -->
     <div class="modal" id="modalLoginADM">
         <div class="modal-content">
             <h2>⚙️ Acesso Administrativo</h2>
             <div id="mensagemLoginADM"></div>
-            <div class="form-group"><label>Usuário ADM</label><input type="text" id="admUsuario" placeholder="Digite o usuário administrador"></div>
-            <div class="form-group"><label>Senha ADM</label><input type="password" id="admSenha" placeholder="Digite a senha administrador"></div>
-            <button class="btn-submit" onclick="loginADM()">Acessar Painel ADM</button>
+            <div class="form-group"><label>Usuário</label><input type="text" id="admUsuario" placeholder="Digite seu usuário"></div>
+            <div class="form-group"><label>Senha</label><input type="password" id="admSenha" placeholder="Digite sua senha"></div>
+            <button class="btn-submit" onclick="loginADM()">Acessar Painel</button>
             <button class="btn-close" onclick="fecharModal('modalLoginADM')">Fechar</button>
         </div>
     </div>
@@ -1354,54 +1460,69 @@
     <!-- Modal Painel ADM -->
     <div class="modal" id="modalPainelADM">
         <div class="modal-content modal-content-large">
-            <h2>🎯 Painel Administrativo</h2>
+            <h2 id="painelTitulo">🎯 Painel Administrativo</h2>
             <div id="mensagemADM"></div>
             
-            <h3>📊 Criar Novo Sorteio</h3>
-            <div class="form-row">
-                <div class="form-group"><label>Nome do Sorteio</label><input type="text" id="sorteioNome" placeholder="Ex: iPhone 15 Pro Max"></div>
-                <div class="form-group"><label>Prêmio</label><input type="text" id="sorteioPremio" placeholder="Ex: iPhone 15 Pro Max 256GB"></div>
+            <div id="secaoADMCompleta">
+                <h3>📊 Criar Novo Sorteio</h3>
+                <div class="form-row">
+                    <div class="form-group"><label>Nome do Sorteio</label><input type="text" id="sorteioNome" placeholder="Ex: iPhone 15 Pro Max"></div>
+                    <div class="form-group"><label>Prêmio</label><input type="text" id="sorteioPremio" placeholder="Ex: iPhone 15 Pro Max 256GB"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Valor do Prêmio (R$)</label><input type="number" id="sorteioValorPremio" placeholder="Ex: 9999.90" step="0.01"></div>
+                    <div class="form-group"><label>Valor da Inscrição (R$)</label><input type="number" id="sorteioValorInscricao" placeholder="Ex: 10.00" step="0.01"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Data do Sorteio</label><input type="date" id="sorteioData" min=""></div>
+                    <div class="form-group"><label>Hora do Sorteio</label><input type="time" id="sorteioHora"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Máximo de participantes</label><input type="number" id="sorteioMaxParticipantes" placeholder="Ex: 1000"></div>
+                    <div class="form-group"><label>Imagem (URL)</label><input type="url" id="sorteioImagem" placeholder="https://exemplo.com/imagem.jpg"></div>
+                </div>
+                <div class="form-group"><label>Descrição</label><textarea id="sorteioDescricao" placeholder="Descreva os detalhes do sorteio..."></textarea></div>
+                <button class="btn-submit" onclick="criarSorteio()">🎉 Criar Sorteio</button>
+
+                <h3>🌟 Gerenciar Marcas/Patrocinadores</h3>
+                <div class="form-row">
+                    <div class="form-group"><label>Nome da Marca</label><input type="text" id="marcaNome" placeholder="Ex: Nike, Apple, etc."></div>
+                    <div class="form-group"><label>URL da Imagem (logo)</label><input type="url" id="marcaImagem" placeholder="https://exemplo.com/logo.png"></div>
+                </div>
+                <button class="btn-submit" onclick="adicionarMarca()">➕ Adicionar Marca</button>
+                <div class="lista-usuarios" id="listaMarcasADM" style="margin-top: 15px;"><h4>Marcas Cadastradas:</h4></div>
+
+                <h3>👥 Gerenciar Staff</h3>
+                <div class="form-group"><label>Nome do usuário para promover a Staff</label><input type="text" id="staffUsuario" placeholder="Digite o nome do usuário"></div>
+                <button class="btn-submit" onclick="adicionarStaff()">➕ Adicionar Staff</button>
+                <div class="lista-usuarios" id="listaStaffADM" style="margin-top: 15px;"><h4>Staff Cadastrados:</h4></div>
+
+                <h3>👑 Gerenciar VIPs</h3>
+                <div class="form-group"><label>Nome do usuário para tornar VIP</label><input type="text" id="vipUsuario" placeholder="Digite o nome do usuário"></div>
+                <button class="btn-submit" style="background: linear-gradient(45deg, #FFD700, #FFA500); color: #333;" onclick="adicionarVip()">👑 Tornar VIP</button>
+                <div class="lista-usuarios" id="listaVipADM" style="margin-top: 15px;"><h4>Usuários VIP:</h4></div>
+
+                <h3>🗑️ Gerenciar Sorteios</h3>
+                <div class="lista-usuarios" id="listaSorteiosADM"></div>
+
+                <h3>👥 Gerenciar Usuários</h3>
+                <div class="lista-usuarios" id="listaUsuariosADM"></div>
             </div>
-            <div class="form-row">
-                <div class="form-group"><label>Valor do Prêmio (R$)</label><input type="number" id="sorteioValorPremio" placeholder="Ex: 9999.90" step="0.01"></div>
-                <div class="form-group"><label>Valor da Inscrição (R$)</label><input type="number" id="sorteioValorInscricao" placeholder="Ex: 10.00" step="0.01"></div>
+
+            <div id="secaoStaff" style="display: none;">
+                <div class="painel-staff-info">
+                    <h3>🛡️ Painel Staff</h3>
+                    <p>Bem-vindo, Staff! Você tem acesso de visualização e pode enviar mensagens no chat como Staff.</p>
+                </div>
+                
+                <h3>📊 Sorteios (Visualização)</h3>
+                <div class="lista-usuarios" id="listaSorteiosStaff"></div>
+
+                <h3>👥 Participantes e Usuários</h3>
+                <div class="lista-usuarios" id="listaUsuariosStaff"></div>
             </div>
-            <div class="form-row">
-                <div class="form-group"><label>Data do Sorteio</label><input type="date" id="sorteioData" min=""></div>
-                <div class="form-group"><label>Hora do Sorteio</label><input type="time" id="sorteioHora"></div>
-            </div>
-            <div class="form-row">
-                <div class="form-group"><label>Máximo de participantes</label><input type="number" id="sorteioMaxParticipantes" placeholder="Ex: 1000"></div>
-                <div class="form-group"><label>Imagem (URL)</label><input type="url" id="sorteioImagem" placeholder="https://exemplo.com/imagem.jpg"></div>
-            </div>
-            <div class="form-group"><label>Descrição</label><textarea id="sorteioDescricao" placeholder="Descreva os detalhes do sorteio..."></textarea></div>
-            <button class="btn-submit" onclick="criarSorteio()">🎉 Criar Sorteio</button>
 
-            <h3>🌟 Gerenciar Marcas/Patrocinadores</h3>
-            <div class="form-row">
-                <div class="form-group"><label>Nome da Marca</label><input type="text" id="marcaNome" placeholder="Ex: Nike, Apple, etc."></div>
-                <div class="form-group"><label>URL da Imagem (logo)</label><input type="url" id="marcaImagem" placeholder="https://exemplo.com/logo.png"></div>
-            </div>
-            <button class="btn-submit" onclick="adicionarMarca()">➕ Adicionar Marca</button>
-            <div class="lista-usuarios" id="listaMarcasADM" style="margin-top: 15px;"><h4>Marcas Cadastradas:</h4></div>
-
-            <h3>👥 Gerenciar Staff</h3>
-            <div class="form-group"><label>Nome do usuário para promover a Staff</label><input type="text" id="staffUsuario" placeholder="Digite o nome do usuário"></div>
-            <button class="btn-submit" onclick="adicionarStaff()">➕ Adicionar Staff</button>
-            <div class="lista-usuarios" id="listaStaffADM" style="margin-top: 15px;"><h4>Staff Cadastrados:</h4></div>
-
-            <h3>👑 Gerenciar VIPs</h3>
-            <div class="form-group"><label>Nome do usuário para tornar VIP</label><input type="text" id="vipUsuario" placeholder="Digite o nome do usuário"></div>
-            <button class="btn-submit" style="background: linear-gradient(45deg, #FFD700, #FFA500); color: #333;" onclick="adicionarVip()">👑 Tornar VIP</button>
-            <div class="lista-usuarios" id="listaVipADM" style="margin-top: 15px;"><h4>Usuários VIP:</h4></div>
-
-            <h3>🗑️ Gerenciar Sorteios</h3>
-            <div class="lista-usuarios" id="listaSorteiosADM"></div>
-
-            <h3>👥 Gerenciar Usuários</h3>
-            <div class="lista-usuarios" id="listaUsuariosADM"></div>
-
-            <button class="btn-close" onclick="fecharModal('modalPainelADM')">Fechar Painel</button>
+            <button class="btn-close" onclick="fecharPainelADM()">Fechar Painel</button>
         </div>
     </div>
 
@@ -1414,40 +1535,116 @@
         let vips = JSON.parse(localStorage.getItem('vips')) || [];
         let usuarioLogado = JSON.parse(localStorage.getItem('usuarioLogado')) || null;
         let admLogado = false;
+        let staffLogado = false;
         let chatAtual = null;
         let chatInterval = null;
-        let alertaInterval = null;
         let alertasEnviados = JSON.parse(localStorage.getItem('alertasEnviados')) || {};
 
         const ADM_USUARIO = 'ADMJOSE';
         const ADM_SENHA = 'ADMJOSE';
         const WHATSAPP_NUMERO = '5566992248258';
+        const PIX_CPF = '06156641130';
 
         function isADM(usuario) { return usuario === ADM_USUARIO; }
         function isStaff(usuario) { return staffs.includes(usuario); }
         function isVip(usuario) { return vips.includes(usuario); }
 
-        // Gerar som de alarme usando Web Audio API
+        // Função para gerar QR Code PIX
+        function gerarQRCodePIX(elementId, valor, descricao) {
+            // Limpar QR Code anterior
+            document.getElementById(elementId).innerHTML = '';
+            
+            // Criar payload PIX (formato simples)
+            const payload = gerarPayloadPIX(PIX_CPF, valor, descricao);
+            
+            // Gerar QR Code
+            new QRCode(document.getElementById(elementId), {
+                text: payload,
+                width: 200,
+                height: 200,
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.M
+            });
+        }
+
+        function gerarPayloadPIX(chave, valor, descricao) {
+            // Formato simplificado do payload PIX (Copia e Cola)
+            // Em produção, use uma biblioteca completa de geração PIX
+            const payload = `00020126580014br.gov.bcb.pix0136${chave}5204000053039865405${valor.toFixed(2)}5802BR5925${descricao.substring(0, 25)}6009SAO PAULO62070503***6304`;
+            
+            // Nota: Este é um payload simplificado. Para produção, recomenda-se usar
+            // uma biblioteca completa como qrcode-pix ou gerar via API do Banco Central
+            return payload;
+        }
+
+        function copiarPix(chave, mensagemId) {
+            navigator.clipboard.writeText(chave).then(() => {
+                const msgDiv = document.getElementById(mensagemId);
+                msgDiv.innerHTML = '<div class="mensagem mensagem-sucesso">✅ Chave PIX copiada! Cole no seu app do banco.</div>';
+                setTimeout(() => { msgDiv.innerHTML = ''; }, 3000);
+            }).catch(() => {
+                alert('Chave PIX: ' + chave);
+            });
+        }
+
+        function enviarComprovanteVip() {
+            const msg = encodeURIComponent(
+                `🌟 *COMPROVANTE VIP - SORTEIOS BET*\n\n` +
+                `👤 *Usuário:* ${usuarioLogado.usuario}\n` +
+                `💎 *Plano:* VIP\n` +
+                `💰 *Valor:* R$ 29,90\n` +
+                `📱 *PIX:* ${PIX_CPF}\n\n` +
+                `Envie o comprovante de pagamento abaixo:`
+            );
+            window.open(`https://wa.me/${WHATSAPP_NUMERO}?text=${msg}`, '_blank');
+        }
+
+        function enviarComprovanteCreditos() {
+            const valor = parseFloat(document.getElementById('creditosValor').value) || 0;
+            const creditos = Math.floor(valor);
+            const msg = encodeURIComponent(
+                `💰 *COMPROVANTE DE CRÉDITOS - SORTEIOS BET*\n\n` +
+                `👤 *Usuário:* ${usuarioLogado.usuario}\n` +
+                `💵 *Valor:* R$ ${valor.toFixed(2)}\n` +
+                `🎯 *Créditos:* ${creditos}\n` +
+                `📱 *PIX:* ${PIX_CPF}\n\n` +
+                `Envie o comprovante de pagamento abaixo:`
+            );
+            window.open(`https://wa.me/${WHATSAPP_NUMERO}?text=${msg}`, '_blank');
+        }
+
+        function atualizarQRCodeCredito() {
+            const valor = parseFloat(document.getElementById('creditosValor').value) || 0;
+            const qrcodeContainer = document.getElementById('qrcodeContainerCredito');
+            
+            if (valor > 0) {
+                qrcodeContainer.style.display = 'block';
+                document.getElementById('creditosQuantidade').value = Math.floor(valor) + ' créditos';
+                document.getElementById('pixValorCredito').textContent = `R$ ${valor.toFixed(2)}`;
+                
+                setTimeout(() => {
+                    gerarQRCodePIX('qrcodeCredito', valor, `Creditos ${usuarioLogado.usuario}`);
+                }, 100);
+            } else {
+                qrcodeContainer.style.display = 'none';
+                document.getElementById('creditosQuantidade').value = '';
+            }
+        }
+
         function tocarAlarme() {
             try {
                 const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-                
-                // Criar um som de alarme mais realista
-                const duracao = 2; // 2 segundos
+                const duracao = 2;
                 const sampleRate = audioContext.sampleRate;
                 const buffer = audioContext.createBuffer(1, sampleRate * duracao, sampleRate);
                 const data = buffer.getChannelData(0);
-                
                 for (let i = 0; i < buffer.length; i++) {
                     const t = i / sampleRate;
-                    // Combinação de frequências para som de alarme
                     const freq1 = 800 + Math.sin(t * 10) * 200;
                     const freq2 = 1000 + Math.sin(t * 15) * 200;
-                    data[i] = (Math.sin(2 * Math.PI * freq1 * t) * 0.3 + 
-                              Math.sin(2 * Math.PI * freq2 * t) * 0.3) * 
-                              Math.min(1, (duracao - t) * 2);
+                    data[i] = (Math.sin(2 * Math.PI * freq1 * t) * 0.3 + Math.sin(2 * Math.PI * freq2 * t) * 0.3) * Math.min(1, (duracao - t) * 2);
                 }
-                
                 const source = audioContext.createBufferSource();
                 source.buffer = buffer;
                 const gainNode = audioContext.createGain();
@@ -1455,56 +1652,24 @@
                 source.connect(gainNode);
                 gainNode.connect(audioContext.destination);
                 source.start();
-                
-                // Tocar 3 vezes com intervalos
-                setTimeout(() => {
-                    const source2 = audioContext.createBufferSource();
-                    source2.buffer = buffer;
-                    const gainNode2 = audioContext.createGain();
-                    gainNode2.gain.setValueAtTime(0.8, audioContext.currentTime);
-                    source2.connect(gainNode2);
-                    gainNode2.connect(audioContext.destination);
-                    source2.start();
-                }, 500);
-                
-                setTimeout(() => {
-                    const source3 = audioContext.createBufferSource();
-                    source3.buffer = buffer;
-                    const gainNode3 = audioContext.createGain();
-                    gainNode3.gain.setValueAtTime(0.8, audioContext.currentTime);
-                    source3.connect(gainNode3);
-                    gainNode3.connect(audioContext.destination);
-                    source3.start();
-                }, 1000);
-                
+                setTimeout(() => { const s2 = audioContext.createBufferSource(); s2.buffer = buffer; const g2 = audioContext.createGain(); g2.gain.setValueAtTime(0.8, audioContext.currentTime); s2.connect(g2); g2.connect(audioContext.destination); s2.start(); }, 500);
+                setTimeout(() => { const s3 = audioContext.createBufferSource(); s3.buffer = buffer; const g3 = audioContext.createGain(); g3.gain.setValueAtTime(0.8, audioContext.currentTime); s3.connect(g3); g3.connect(audioContext.destination); s3.start(); }, 1000);
             } catch(e) {
-                console.log('Áudio não suportado, usando vibração');
-                if (navigator.vibrate) {
-                    navigator.vibrate([500, 200, 500, 200, 500]);
-                }
+                if (navigator.vibrate) navigator.vibrate([500, 200, 500, 200, 500]);
             }
         }
 
-        // Função para verificar alertas de 5 minutos
         function verificarAlertas5Minutos() {
             const agora = new Date();
-            
             sorteios.forEach(sorteio => {
                 if (!sorteio.realizado && sorteio.participantes.length > 0) {
                     const dataHoraSorteio = new Date(`${sorteio.dataSorteio}T${sorteio.horaSorteio}:00`);
                     const diferencaMinutos = (dataHoraSorteio - agora) / (1000 * 60);
-                    
-                    // Se faltam entre 4.9 e 5.1 minutos (aproximadamente 5 minutos)
                     if (diferencaMinutos > 4.8 && diferencaMinutos <= 5.2) {
                         const alertaKey = `alerta_${sorteio.id}_${sorteio.dataSorteio}_${sorteio.horaSorteio}`;
-                        
-                        // Verificar se já enviamos este alerta
                         if (!alertasEnviados[alertaKey]) {
-                            // Marcar como enviado
                             alertasEnviados[alertaKey] = true;
                             localStorage.setItem('alertasEnviados', JSON.stringify(alertasEnviados));
-                            
-                            // Mostrar popup e tocar alarme
                             mostrarPopupAlerta(sorteio);
                         }
                     }
@@ -1515,14 +1680,8 @@
         function mostrarPopupAlerta(sorteio) {
             document.getElementById('popupSorteioNome').innerHTML = `🎁 ${sorteio.nome}<br><small>📅 ${formatarData(sorteio.dataSorteio)} às ${sorteio.horaSorteio}</small>`;
             document.getElementById('popupAlerta').classList.add('mostrar');
-            
-            // Tocar alarme sonoro
             tocarAlarme();
-            
-            // Vibrar o dispositivo se suportado
-            if (navigator.vibrate) {
-                navigator.vibrate([1000, 500, 1000]);
-            }
+            if (navigator.vibrate) navigator.vibrate([1000, 500, 1000]);
         }
 
         function fecharPopupAlerta() {
@@ -1626,12 +1785,7 @@
                     const dataSorteio = new Date(`${sorteio.dataSorteio}T${sorteio.horaSorteio}:00`), agora = new Date(), diferenca = dataSorteio - agora;
                     if (diferenca > 0) {
                         const dias = Math.floor(diferenca / (1000*60*60*24)), horas = Math.floor((diferenca % (1000*60*60*24)) / (1000*60*60)), minutos = Math.floor((diferenca % (1000*60*60)) / (1000*60));
-                        
-                        // Verificar se está nos últimos 5 minutos
-                        if (dias === 0 && horas === 0 && minutos <= 5 && minutos > 0) {
-                            classeContador += ' alerta-5min';
-                        }
-                        
+                        if (dias === 0 && horas === 0 && minutos <= 5 && minutos > 0) classeContador += ' alerta-5min';
                         conteudoExtra = `<div class="${classeContador}">⏰ Faltam: ${dias}d ${horas}h ${minutos}min</div>`;
                     } else { conteudoExtra = `<div class="sorteio-contador" style="background: #dc3545;">🔴 Sorteio em andamento...</div>`; }
                 }
@@ -1660,34 +1814,78 @@
         function abrirModalVip() {
             if (!usuarioLogado) { alert('Faça login primeiro!'); abrirLogin(); return; }
             document.getElementById('modalVip').style.display = 'block';
-        }
-
-        function solicitarVip() {
-            const msg = encodeURIComponent(`🌟 *SOLICITAÇÃO VIP - SORTEIOS BET*\n\n👤 *Usuário:* ${usuarioLogado.usuario}\n💰 *Valor:* R$ 29,90\n✨ *Benefícios:* 5% desconto + Chat destacado\n\n📱 Aguardando confirmação.`);
-            window.open(`https://wa.me/${WHATSAPP_NUMERO}?text=${msg}`, '_blank');
+            document.getElementById('mensagemVip').innerHTML = '';
+            // Gerar QR Code para VIP
+            setTimeout(() => {
+                gerarQRCodePIX('qrcodeVip', 29.90, `VIP ${usuarioLogado.usuario}`);
+            }, 300);
         }
 
         function carregarListaADM() {
-            document.getElementById('listaSorteiosADM').innerHTML = '<h4>Sorteios Ativos:</h4>' + sorteios.map(s => `<div class="sorteio-admin-item"><span>🎁 ${s.nome} - ${s.participantes.length} participantes - ${s.realizado?'✅ Realizado':'⏳ Pendente'}</span><button class="btn-excluir" onclick="excluirSorteio(${s.id})">🗑️</button></div>`).join('');
+            if (staffLogado && !admLogado) {
+                document.getElementById('secaoADMCompleta').style.display = 'none';
+                document.getElementById('secaoStaff').style.display = 'block';
+                document.getElementById('painelTitulo').textContent = '🛡️ Painel Staff';
+                
+                document.getElementById('listaSorteiosStaff').innerHTML = '<h4>Sorteios Ativos:</h4>' + 
+                    sorteios.map(s => `<div class="sorteio-admin-item">
+                        <span>🎁 ${s.nome} - ${s.participantes.length} participantes - ${s.realizado?'✅ Realizado':'⏳ Pendente'}</span>
+                        <span style="font-size: 0.8em; color: #666;">📅 ${formatarData(s.dataSorteio)} ${s.horaSorteio}</span>
+                    </div>`).join('');
+
+                document.getElementById('listaUsuariosStaff').innerHTML = '<h4>Usuários Cadastrados:</h4>' + 
+                    usuarios.map(u => `<div class="usuario-item">
+                        <div class="usuario-info">
+                            <strong>${u.usuario}</strong>
+                            ${isADM(u.usuario)?'<span class="adm-badge">👑 ADM</span>':''}
+                            ${isStaff(u.usuario)?'<span class="staff-badge">🛡️ Staff</span>':''}
+                            ${isVip(u.usuario)?'<span class="vip-badge">🌟 VIP</span>':''}
+                            <span class="usuario-creditos">💰 ${u.creditos} créditos</span>
+                        </div>
+                    </div>`).join('');
+
+                document.getElementById('mensagemADM').innerHTML = 
+                    '<div class="mensagem mensagem-info">🛡️ Painel Staff - Modo Visualização. Você pode ver sorteios e usuários.</div>';
+                return;
+            }
+
+            document.getElementById('secaoADMCompleta').style.display = 'block';
+            document.getElementById('secaoStaff').style.display = 'none';
+            document.getElementById('painelTitulo').textContent = '🎯 Painel Administrativo';
+            
+            document.getElementById('listaSorteiosADM').innerHTML = '<h4>Sorteios Ativos:</h4>' + sorteios.map(s => `<div class="sorteio-admin-item"><span>🎁 ${s.nome} - ${s.participantes.length} participantes - ${s.realizado?'✅ Realizado':'⏳ Pendente'}</span><span style="font-size: 0.8em; color: #666;">📅 ${formatarData(s.dataSorteio)} ${s.horaSorteio}</span><button class="btn-excluir" onclick="excluirSorteio(${s.id})">🗑️</button></div>`).join('');
+            
             document.getElementById('listaUsuariosADM').innerHTML = '<h4>Usuários:</h4>' + usuarios.map(u => `<div class="usuario-item"><div class="usuario-info"><strong>${u.usuario}</strong>${isADM(u.usuario)?'<span class="adm-badge">👑 ADM</span>':''}${isStaff(u.usuario)?'<span class="staff-badge">🛡️ Staff</span>':''}${isVip(u.usuario)?'<span class="vip-badge">🌟 VIP</span>':''}<span class="usuario-creditos">💰 ${u.creditos} créditos</span></div><div class="usuario-acoes"><input type="number" class="credito-input" id="credito_${u.usuario}" placeholder="Valor" step="0.01"><button class="btn-credito-add" onclick="adicionarCreditosUser('${u.usuario}')">➕</button><button class="btn-credito-remove" onclick="removerCreditosUser('${u.usuario}')">➖</button><button class="btn-excluir" onclick="excluirUsuario('${u.usuario}')">🗑️</button></div></div>`).join('');
+            
             document.getElementById('listaStaffADM').innerHTML = '<h4>Staff:</h4>' + (staffs.length ? staffs.map(s => `<div class="sorteio-admin-item"><span>🛡️ ${s}</span><button class="btn-excluir" onclick="removerStaff('${s}')">🗑️</button></div>`).join('') : '<p style="color:#666;">Nenhum staff.</p>');
+            
             document.getElementById('listaVipADM').innerHTML = '<h4>VIPs:</h4>' + (vips.length ? vips.map(v => `<div class="sorteio-admin-item"><span>🌟 ${v}</span><button class="btn-excluir" onclick="removerVip('${v}')">🗑️</button></div>`).join('') : '<p style="color:#666;">Nenhum VIP.</p>');
+            
             document.getElementById('listaMarcasADM').innerHTML = '<h4>Marcas:</h4>' + marcas.map(m => `<div class="marca-admin-item"><div class="marca-admin-info"><div class="marca-admin-miniatura">${m.imagem?`<img src="${m.imagem}" onerror="this.innerHTML='🏢'">`:'🏢'}</div><strong>${m.nome}</strong></div><button class="btn-excluir" onclick="excluirMarca(${m.id})">🗑️</button></div>`).join('');
+            
+            document.getElementById('mensagemADM').innerHTML = '';
         }
 
         function adicionarStaff() {
+            if (!admLogado) { alert('Apenas o ADM pode gerenciar Staff!'); return; }
             const u = document.getElementById('staffUsuario').value.trim();
             if (!u) { document.getElementById('mensagemADM').innerHTML = '<div class="mensagem mensagem-erro">Digite um usuário!</div>'; return; }
             if (!usuarios.find(x => x.usuario === u)) { document.getElementById('mensagemADM').innerHTML = '<div class="mensagem mensagem-erro">Usuário não encontrado!</div>'; return; }
             if (staffs.includes(u)) { document.getElementById('mensagemADM').innerHTML = '<div class="mensagem mensagem-erro">Usuário já é Staff!</div>'; return; }
             staffs.push(u); localStorage.setItem('staffs', JSON.stringify(staffs));
-            document.getElementById('mensagemADM').innerHTML = '<div class="mensagem mensagem-sucesso">Staff adicionado!</div>';
+            document.getElementById('mensagemADM').innerHTML = '<div class="mensagem mensagem-sucesso">Staff adicionado com sucesso! Ele já pode acessar o painel.</div>';
             document.getElementById('staffUsuario').value = ''; carregarListaADM();
         }
 
-        function removerStaff(u) { staffs = staffs.filter(s => s !== u); localStorage.setItem('staffs', JSON.stringify(staffs)); carregarListaADM(); }
+        function removerStaff(u) { 
+            if (!admLogado) { alert('Apenas o ADM pode remover Staff!'); return; }
+            staffs = staffs.filter(s => s !== u); 
+            localStorage.setItem('staffs', JSON.stringify(staffs)); 
+            carregarListaADM(); 
+        }
 
         function adicionarVip() {
+            if (!admLogado) { alert('Apenas o ADM pode gerenciar VIPs!'); return; }
             const u = document.getElementById('vipUsuario').value.trim();
             if (!u) { document.getElementById('mensagemADM').innerHTML = '<div class="mensagem mensagem-erro">Digite um usuário!</div>'; return; }
             if (!usuarios.find(x => x.usuario === u)) { document.getElementById('mensagemADM').innerHTML = '<div class="mensagem mensagem-erro">Usuário não encontrado!</div>'; return; }
@@ -1697,10 +1895,27 @@
             document.getElementById('vipUsuario').value = ''; carregarListaADM(); carregarSorteios();
         }
 
-        function removerVip(u) { vips = vips.filter(v => v !== u); localStorage.setItem('vips', JSON.stringify(vips)); carregarListaADM(); carregarSorteios(); }
+        function removerVip(u) { 
+            if (!admLogado) { alert('Apenas o ADM pode remover VIPs!'); return; }
+            vips = vips.filter(v => v !== u); 
+            localStorage.setItem('vips', JSON.stringify(vips)); 
+            carregarListaADM(); 
+            carregarSorteios(); 
+        }
 
         function abrirLogin() { if (!usuarioLogado) document.getElementById('modalLogin').style.display = 'block'; }
-        function fecharModal(id) { document.getElementById(id).style.display = 'none'; if (id === 'modalParticipantes') { if (chatInterval) { clearInterval(chatInterval); chatInterval = null; } chatAtual = null; } }
+        
+        function fecharModal(id) { 
+            document.getElementById(id).style.display = 'none'; 
+            if (id === 'modalParticipantes') { 
+                if (chatInterval) { clearInterval(chatInterval); chatInterval = null; } 
+                chatAtual = null; 
+            } 
+        }
+
+        function fecharPainelADM() {
+            document.getElementById('modalPainelADM').style.display = 'none';
+        }
 
         function fazerLogin() {
             const u = document.getElementById('loginUsuario').value, s = document.getElementById('loginSenha').value, m = document.getElementById('mensagemLogin');
@@ -1724,37 +1939,78 @@
             setTimeout(() => { fecharModal('modalLogin'); atualizarInterface(); carregarSorteios(); document.getElementById('loginUsuario').value = ''; document.getElementById('loginSenha').value = ''; m.innerHTML = ''; }, 2000);
         }
 
-        function sair() { usuarioLogado = null; localStorage.removeItem('usuarioLogado'); admLogado = false; atualizarInterface(); carregarSorteios(); }
+        function sair() { 
+            usuarioLogado = null; 
+            localStorage.removeItem('usuarioLogado'); 
+            admLogado = false; 
+            staffLogado = false; 
+            atualizarInterface(); 
+            carregarSorteios(); 
+        }
 
         function abrirAdicionarCreditos() {
             if (!usuarioLogado) { alert('Faça login!'); return; }
             document.getElementById('creditosUsuario').value = usuarioLogado.usuario;
-            document.getElementById('creditosValor').value = ''; document.getElementById('creditosQuantidade').value = '';
+            document.getElementById('creditosValor').value = '';
+            document.getElementById('creditosQuantidade').value = '';
+            document.getElementById('qrcodeContainerCredito').style.display = 'none';
+            document.getElementById('mensagemCreditos').innerHTML = '';
             document.getElementById('modalCreditos').style.display = 'block';
-            document.getElementById('creditosValor').oninput = function() { document.getElementById('creditosQuantidade').value = Math.floor(parseFloat(this.value)||0) + ' créditos'; };
-        }
-
-        function enviarWhatsApp() {
-            const v = document.getElementById('creditosValor').value, m = document.getElementById('mensagemCreditos');
-            if (!v || v <= 0) { m.innerHTML = '<div class="mensagem mensagem-erro">Valor inválido!</div>'; return; }
-            window.open(`https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(`🎰 *CRÉDITOS*\n👤 ${usuarioLogado.usuario}\n💰 R$ ${parseFloat(v).toFixed(2)}\n🎯 ${Math.floor(v)} créditos`)}`, '_blank');
-            fecharModal('modalCreditos');
         }
 
         function abrirLoginADM() {
-            if (!admLogado) document.getElementById('modalLoginADM').style.display = 'block';
-            else { carregarListaADM(); document.getElementById('modalPainelADM').style.display = 'block'; }
+            document.getElementById('modalLoginADM').style.display = 'block';
         }
 
         function loginADM() {
-            const u = document.getElementById('admUsuario').value, s = document.getElementById('admSenha').value, m = document.getElementById('mensagemLoginADM');
+            const u = document.getElementById('admUsuario').value.trim();
+            const s = document.getElementById('admSenha').value.trim();
+            const m = document.getElementById('mensagemLoginADM');
+
+            if (!u || !s) {
+                m.innerHTML = '<div class="mensagem mensagem-erro">Preencha todos os campos!</div>';
+                return;
+            }
+
             if (u === ADM_USUARIO && s === ADM_SENHA) {
-                admLogado = true; m.innerHTML = '<div class="mensagem mensagem-sucesso">Acesso autorizado!</div>';
-                setTimeout(() => { fecharModal('modalLoginADM'); carregarListaADM(); document.getElementById('modalPainelADM').style.display = 'block'; document.getElementById('admUsuario').value = ''; document.getElementById('admSenha').value = ''; m.innerHTML = ''; }, 1000);
-            } else { m.innerHTML = '<div class="mensagem mensagem-erro">Credenciais inválidas!</div>'; }
+                admLogado = true;
+                staffLogado = false;
+                m.innerHTML = '<div class="mensagem mensagem-sucesso">👑 Acesso ADM autorizado!</div>';
+                setTimeout(() => {
+                    fecharModal('modalLoginADM');
+                    carregarListaADM();
+                    document.getElementById('modalPainelADM').style.display = 'block';
+                    document.getElementById('admUsuario').value = '';
+                    document.getElementById('admSenha').value = '';
+                    m.innerHTML = '';
+                }, 1000);
+                return;
+            }
+
+            const user = usuarios.find(x => x.usuario === u && x.senha === s);
+            if (user && staffs.includes(u)) {
+                admLogado = false;
+                staffLogado = true;
+                usuarioLogado = user;
+                localStorage.setItem('usuarioLogado', JSON.stringify(usuarioLogado));
+                m.innerHTML = '<div class="mensagem mensagem-sucesso">🛡️ Acesso Staff autorizado!</div>';
+                setTimeout(() => {
+                    fecharModal('modalLoginADM');
+                    carregarListaADM();
+                    document.getElementById('modalPainelADM').style.display = 'block';
+                    document.getElementById('admUsuario').value = '';
+                    document.getElementById('admSenha').value = '';
+                    m.innerHTML = '';
+                    atualizarInterface();
+                }, 1000);
+                return;
+            }
+
+            m.innerHTML = '<div class="mensagem mensagem-erro">Credenciais inválidas ou sem permissão de acesso!</div>';
         }
 
         function criarSorteio() {
+            if (!admLogado) { alert('Apenas o ADM pode criar sorteios!'); return; }
             const n = document.getElementById('sorteioNome').value, p = document.getElementById('sorteioPremio').value;
             const vp = parseFloat(document.getElementById('sorteioValorPremio').value), vi = parseFloat(document.getElementById('sorteioValorInscricao').value);
             const mp = parseInt(document.getElementById('sorteioMaxParticipantes').value), img = document.getElementById('sorteioImagem').value;
@@ -1767,12 +2023,35 @@
             setTimeout(() => { document.getElementById('mensagemADM').innerHTML = ''; carregarSorteios(); carregarListaADM(); }, 1500);
         }
 
-        function excluirSorteio(id) { if(confirm('Excluir?')){ sorteios = sorteios.filter(s=>s.id!==id); localStorage.setItem('sorteios',JSON.stringify(sorteios)); carregarSorteios(); carregarListaADM(); } }
-        function excluirUsuario(u) { if(confirm(`Excluir ${u}?`)){ usuarios = usuarios.filter(x=>x.usuario!==u); localStorage.setItem('usuarios',JSON.stringify(usuarios)); if(usuarioLogado&&usuarioLogado.usuario===u) sair(); carregarListaADM(); } }
-        function adicionarCreditosUser(u) { const v=parseFloat(document.getElementById(`credito_${u}`).value); if(!v||v<=0){alert('Valor inválido!');return;} const user=usuarios.find(x=>x.usuario===u); if(user){user.creditos+=v; localStorage.setItem('usuarios',JSON.stringify(usuarios)); if(usuarioLogado&&usuarioLogado.usuario===u){usuarioLogado.creditos=user.creditos; localStorage.setItem('usuarioLogado',JSON.stringify(usuarioLogado)); atualizarInterface();} document.getElementById(`credito_${u}`).value=''; carregarListaADM(); } }
-        function removerCreditosUser(u) { const v=parseFloat(document.getElementById(`credito_${u}`).value); if(!v||v<=0){alert('Valor inválido!');return;} const user=usuarios.find(x=>x.usuario===u); if(user){if(user.creditos<v){alert('Créditos insuficientes!');return;} user.creditos-=v; localStorage.setItem('usuarios',JSON.stringify(usuarios)); if(usuarioLogado&&usuarioLogado.usuario===u){usuarioLogado.creditos=user.creditos; localStorage.setItem('usuarioLogado',JSON.stringify(usuarioLogado)); atualizarInterface();} document.getElementById(`credito_${u}`).value=''; carregarListaADM(); } }
-        function adicionarMarca() { const n=document.getElementById('marcaNome').value, img=document.getElementById('marcaImagem').value; if(!n){document.getElementById('mensagemADM').innerHTML='<div class="mensagem mensagem-erro">Digite o nome!</div>';return;} marcas.push({id:Date.now(),nome:n,imagem:img}); localStorage.setItem('marcas',JSON.stringify(marcas)); document.getElementById('marcaNome').value=''; document.getElementById('marcaImagem').value=''; carregarMarcasRodape(); carregarListaADM(); }
-        function excluirMarca(id) { if(confirm('Excluir?')){marcas=marcas.filter(m=>m.id!==id); localStorage.setItem('marcas',JSON.stringify(marcas)); carregarMarcasRodape(); carregarListaADM();} }
+        function excluirSorteio(id) { 
+            if (!admLogado) { alert('Apenas o ADM pode excluir sorteios!'); return; }
+            if(confirm('Excluir?')){ sorteios = sorteios.filter(s=>s.id!==id); localStorage.setItem('sorteios',JSON.stringify(sorteios)); carregarSorteios(); carregarListaADM(); } 
+        }
+
+        function excluirUsuario(u) { 
+            if (!admLogado) { alert('Apenas o ADM pode excluir usuários!'); return; }
+            if(confirm(`Excluir ${u}?`)){ usuarios = usuarios.filter(x=>x.usuario!==u); localStorage.setItem('usuarios',JSON.stringify(usuarios)); if(usuarioLogado&&usuarioLogado.usuario===u) sair(); carregarListaADM(); } 
+        }
+
+        function adicionarCreditosUser(u) { 
+            if (!admLogado) { alert('Apenas o ADM pode gerenciar créditos!'); return; }
+            const v=parseFloat(document.getElementById(`credito_${u}`).value); if(!v||v<=0){alert('Valor inválido!');return;} const user=usuarios.find(x=>x.usuario===u); if(user){user.creditos+=v; localStorage.setItem('usuarios',JSON.stringify(usuarios)); if(usuarioLogado&&usuarioLogado.usuario===u){usuarioLogado.creditos=user.creditos; localStorage.setItem('usuarioLogado',JSON.stringify(usuarioLogado)); atualizarInterface();} document.getElementById(`credito_${u}`).value=''; carregarListaADM(); } 
+        }
+
+        function removerCreditosUser(u) { 
+            if (!admLogado) { alert('Apenas o ADM pode gerenciar créditos!'); return; }
+            const v=parseFloat(document.getElementById(`credito_${u}`).value); if(!v||v<=0){alert('Valor inválido!');return;} const user=usuarios.find(x=>x.usuario===u); if(user){if(user.creditos<v){alert('Créditos insuficientes!');return;} user.creditos-=v; localStorage.setItem('usuarios',JSON.stringify(usuarios)); if(usuarioLogado&&usuarioLogado.usuario===u){usuarioLogado.creditos=user.creditos; localStorage.setItem('usuarioLogado',JSON.stringify(usuarioLogado)); atualizarInterface();} document.getElementById(`credito_${u}`).value=''; carregarListaADM(); } 
+        }
+
+        function adicionarMarca() { 
+            if (!admLogado) { alert('Apenas o ADM pode gerenciar marcas!'); return; }
+            const n=document.getElementById('marcaNome').value, img=document.getElementById('marcaImagem').value; if(!n){document.getElementById('mensagemADM').innerHTML='<div class="mensagem mensagem-erro">Digite o nome!</div>';return;} marcas.push({id:Date.now(),nome:n,imagem:img}); localStorage.setItem('marcas',JSON.stringify(marcas)); document.getElementById('marcaNome').value=''; document.getElementById('marcaImagem').value=''; carregarMarcasRodape(); carregarListaADM(); 
+        }
+
+        function excluirMarca(id) { 
+            if (!admLogado) { alert('Apenas o ADM pode excluir marcas!'); return; }
+            if(confirm('Excluir?')){marcas=marcas.filter(m=>m.id!==id); localStorage.setItem('marcas',JSON.stringify(marcas)); carregarMarcasRodape(); carregarListaADM();} 
+        }
 
         function participarSorteio(sorteioId) {
             if (!usuarioLogado) { alert('Faça login!'); abrirLogin(); return; }
@@ -1880,7 +2159,6 @@
 
         window.onclick = function(e) { if (e.target.className === 'modal') { e.target.style.display = 'none'; if (e.target.id === 'modalParticipantes') { if (chatInterval) { clearInterval(chatInterval); chatInterval = null; } chatAtual = null; } } }
         
-        // Verificar sorteios e alertas a cada 30 segundos
         setInterval(() => {
             carregarSorteios();
             verificarAlertas5Minutos();
