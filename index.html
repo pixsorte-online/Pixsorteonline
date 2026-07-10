@@ -4,2166 +4,379 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sorteios Bet - Sistema de Sorteios</title>
-    <!-- Biblioteca qrcode.js para gerar QR Code -->
-    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js">
-    </script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            position: relative;
-            padding-bottom: 200px;
-        }
-
-        .background-pattern {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-image: 
-                radial-gradient(circle at 20% 50%, rgba(255,255,255,0.1) 1px, transparent 1px),
-                radial-gradient(circle at 80% 50%, rgba(255,255,255,0.1) 1px, transparent 1px);
-            background-size: 50px 50px;
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 20px;
-            position: relative;
-            z-index: 1;
-        }
-
-        .header {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(20px);
-            border-radius: 20px;
-            padding: 25px 30px;
-            margin-bottom: 30px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            flex-wrap: wrap;
-            gap: 15px;
-        }
-
-        .logo {
-            font-size: 2.2em;
-            font-weight: bold;
-            background: linear-gradient(45deg, #FFD700, #FFA500);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .user-area {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            flex-wrap: wrap;
-        }
-
-        .saldo-container {
-            display: flex;
-            align-items: center;
-            background: rgba(255, 255, 255, 0.2);
-            padding: 12px 25px;
-            border-radius: 30px;
-            color: white;
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            backdrop-filter: blur(10px);
-        }
-
-        .saldo-icon {
-            font-size: 1.5em;
-            margin-right: 10px;
-            animation: pulse 2s infinite;
-        }
-
-        @keyframes pulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.2); }
-            100% { transform: scale(1); }
-        }
-
-        .saldo-valor {
-            font-size: 1.3em;
-            font-weight: bold;
-            color: #FFD700;
-        }
-
-        .btn {
-            padding: 12px 25px;
-            border-radius: 30px;
-            cursor: pointer;
-            font-size: 1em;
-            font-weight: bold;
-            border: none;
-            transition: all 0.3s;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            white-space: nowrap;
-        }
-
-        .btn-login {
-            background: linear-gradient(45deg, #FFD700, #FFA500);
-            color: #333;
-            box-shadow: 0 5px 20px rgba(255, 215, 0, 0.3);
-        }
-
-        .btn-login:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(255, 215, 0, 0.5);
-        }
-
-        .btn-creditos {
-            background: linear-gradient(45deg, #28a745, #20c997);
-            color: white;
-            padding: 8px 15px;
-            font-size: 0.9em;
-            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
-        }
-
-        .btn-creditos:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(40, 167, 69, 0.5);
-        }
-
-        .btn-vip {
-            background: linear-gradient(45deg, #FFD700, #FFA500);
-            color: #333;
-            padding: 12px 25px;
-            font-weight: bold;
-            box-shadow: 0 5px 20px rgba(255, 215, 0, 0.5);
-            animation: brilhoVip 2s infinite;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        @keyframes brilhoVip {
-            0%, 100% { box-shadow: 0 5px 20px rgba(255, 215, 0, 0.5); }
-            50% { box-shadow: 0 5px 35px rgba(255, 215, 0, 0.8); }
-        }
-
-        .btn-vip:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.7);
-        }
-
-        .vip-badge {
-            background: linear-gradient(45deg, #FFD700, #FFA500);
-            color: #333;
-            padding: 3px 10px;
-            border-radius: 15px;
-            font-size: 0.75em;
-            font-weight: bold;
-            display: inline-flex;
-            align-items: center;
-            gap: 3px;
-            animation: brilhoVip 2s infinite;
-        }
-
-        .staff-badge {
-            background: linear-gradient(45deg, #6c5ce7, #a855f7);
-            color: white;
-            padding: 3px 10px;
-            border-radius: 15px;
-            font-size: 0.75em;
-            font-weight: bold;
-            display: inline-flex;
-            align-items: center;
-            gap: 3px;
-        }
-
-        .btn-admin {
-            background: transparent;
-            color: rgba(255, 255, 255, 0.3);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            padding: 5px 12px;
-            font-size: 0.7em;
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            opacity: 0.3;
-            z-index: 100;
-        }
-
-        .btn-admin:hover {
-            opacity: 1;
-            color: white;
-            border-color: white;
-        }
-
-        .btn-sair {
-            background: rgba(220, 53, 69, 0.8);
-            color: white;
-            padding: 8px 20px;
-            font-size: 0.9em;
-        }
-
-        .btn-excluir {
-            background: #dc3545;
-            color: white;
-            padding: 5px 15px;
-            font-size: 0.8em;
-            border-radius: 15px;
-            cursor: pointer;
-            border: none;
-        }
-
-        .btn-excluir:hover {
-            background: #c82333;
-            transform: scale(1.05);
-        }
-
-        .btn-ver-participantes {
-            background: linear-gradient(45deg, #17a2b8, #138496);
-            color: white;
-            padding: 8px 15px;
-            font-size: 0.85em;
-            border-radius: 20px;
-            border: none;
-            cursor: pointer;
-            transition: all 0.3s;
-            margin-top: 10px;
-            width: 100%;
-        }
-
-        .btn-ver-participantes:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(23, 162, 184, 0.4);
-        }
-
-        .sorteios-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-            gap: 30px;
-            margin-top: 30px;
-        }
-
-        .sorteio-card {
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 20px;
-            overflow: hidden;
-            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
-            transition: all 0.3s;
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            position: relative;
-        }
-
-        .sorteio-card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
-        }
-
-        .sorteio-card.encerrado {
-            opacity: 0.8;
-            border: 2px solid #28a745;
-        }
-
-        .sorteio-card.encerrado .sorteio-imagem::after {
-            content: '🏆 SORTEIO REALIZADO';
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background: rgba(40, 167, 69, 0.9);
-            color: white;
-            padding: 15px 30px;
-            border-radius: 15px;
-            font-weight: bold;
-            font-size: 1.2em;
-            z-index: 2;
-            text-align: center;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
-        }
-
-        .sorteio-imagem {
-            width: 100%;
-            height: 220px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-size: 4em;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .sorteio-imagem::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
-            animation: rotate 10s linear infinite;
-        }
-
-        @keyframes rotate {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
-
-        .sorteio-imagem img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            position: relative;
-            z-index: 1;
-        }
-
-        .sorteio-info {
-            padding: 25px;
-        }
-
-        .sorteio-titulo {
-            font-size: 1.4em;
-            font-weight: bold;
-            margin-bottom: 15px;
-            color: #333;
-            background: linear-gradient(45deg, #667eea, #764ba2);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .sorteio-premio {
-            color: #FFD700;
-            font-weight: bold;
-            font-size: 1.1em;
-            margin-bottom: 10px;
-            background: rgba(255, 215, 0, 0.1);
-            padding: 8px 15px;
-            border-radius: 20px;
-            display: inline-block;
-        }
-
-        .sorteio-descricao {
-            color: #666;
-            margin-bottom: 20px;
-            font-size: 0.95em;
-            line-height: 1.5;
-        }
-
-        .sorteio-data {
-            background: rgba(102, 126, 234, 0.1);
-            padding: 10px;
-            border-radius: 10px;
-            margin-bottom: 15px;
-            text-align: center;
-            font-size: 0.9em;
-            color: #667eea;
-            font-weight: bold;
-        }
-
-        .sorteio-data .data-hora {
-            font-size: 1.1em;
-            color: #764ba2;
-        }
-
-        .sorteio-contador {
-            background: linear-gradient(45deg, #ffc107, #ff9800);
-            color: white;
-            padding: 8px;
-            border-radius: 10px;
-            text-align: center;
-            margin-bottom: 15px;
-            font-weight: bold;
-        }
-
-        .sorteio-contador.alerta-5min {
-            background: linear-gradient(45deg, #dc3545, #ff4757);
-            animation: piscarAlerta 0.5s infinite;
-        }
-
-        @keyframes piscarAlerta {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.7; }
-        }
-
-        .sorteio-detalhes {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            padding: 15px;
-            background: rgba(102, 126, 234, 0.05);
-            border-radius: 15px;
-        }
-
-        .sorteio-participantes {
-            color: #666;
-            font-size: 0.9em;
-        }
-
-        .sorteio-valor {
-            background: linear-gradient(45deg, #667eea, #764ba2);
-            color: white;
-            padding: 8px 20px;
-            border-radius: 25px;
-            font-weight: bold;
-            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
-        }
-
-        .desconto-vip {
-            background: linear-gradient(45deg, #FFD700, #FFA500);
-            color: #333;
-            padding: 5px 10px;
-            border-radius: 10px;
-            font-size: 0.8em;
-            font-weight: bold;
-            display: inline-block;
-            margin-top: 5px;
-        }
-
-        .numero-sorte {
-            background: linear-gradient(45deg, #28a745, #20c997);
-            color: white;
-            padding: 15px;
-            border-radius: 15px;
-            text-align: center;
-            margin: 15px 0;
-            font-weight: bold;
-        }
-
-        .numero-sorte .numero {
-            font-size: 2em;
-            display: block;
-        }
-
-        .vencedor-anuncio {
-            background: linear-gradient(45deg, #FFD700, #FFA500);
-            color: #333;
-            padding: 15px;
-            border-radius: 15px;
-            text-align: center;
-            margin: 15px 0;
-            font-weight: bold;
-            animation: brilho 1s infinite;
-        }
-
-        @keyframes brilho {
-            0%, 100% { box-shadow: 0 0 10px rgba(255, 215, 0, 0.5); }
-            50% { box-shadow: 0 0 30px rgba(255, 215, 0, 0.8); }
-        }
-
-        .vencedor-anuncio .vencedor-nome {
-            font-size: 1.3em;
-            display: block;
-            margin: 5px 0;
-        }
-
-        .vencedor-anuncio .vencedor-numero {
-            font-size: 2em;
-            display: block;
-            color: #dc3545;
-        }
-
-        .btn-participar {
-            width: 100%;
-            padding: 15px;
-            background: linear-gradient(45deg, #FFD700, #FFA500);
-            color: #333;
-            border: none;
-            border-radius: 30px;
-            font-size: 1.1em;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            margin-bottom: 10px;
-        }
-
-        .btn-participar:hover:not(:disabled) {
-            transform: scale(1.02);
-            box-shadow: 0 10px 25px rgba(255, 215, 0, 0.4);
-        }
-
-        .btn-participar:disabled {
-            background: #ccc;
-            cursor: not-allowed;
-        }
-
-        /* QR Code */
-        .qrcode-container {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 20px;
-            background: white;
-            border-radius: 15px;
-            margin: 20px 0;
-        }
-
-        .qrcode-box {
-            padding: 15px;
-            background: white;
-            border-radius: 10px;
-            display: inline-block;
-        }
-
-        .pix-info {
-            background: #f8f9fa;
-            padding: 15px;
-            border-radius: 10px;
-            margin-top: 15px;
-            width: 100%;
-            text-align: center;
-        }
-
-        .pix-chave {
-            font-weight: bold;
-            color: #667eea;
-            font-size: 1.1em;
-            margin: 10px 0;
-            word-break: break-all;
-        }
-
-        .btn-copiar {
-            background: #667eea;
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 20px;
-            cursor: pointer;
-            font-weight: bold;
-            margin-top: 10px;
-            transition: all 0.3s;
-        }
-
-        .btn-copiar:hover {
-            background: #764ba2;
-            transform: scale(1.05);
-        }
-
-        /* POPUP DE ALERTA */
-        .popup-alerta {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.8);
-            z-index: 9999;
-            justify-content: center;
-            align-items: center;
-            animation: fadeIn 0.5s;
-        }
-
-        .popup-alerta.mostrar {
-            display: flex;
-        }
-
-        .popup-alerta-content {
-            background: linear-gradient(135deg, #dc3545, #ff4757);
-            border-radius: 25px;
-            padding: 40px;
-            max-width: 500px;
-            text-align: center;
-            box-shadow: 0 25px 70px rgba(220, 53, 69, 0.6);
-            animation: slideDown 0.5s;
-            border: 3px solid #FFD700;
-        }
-
-        @keyframes slideDown {
-            from { transform: translateY(-100px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
-        }
-
-        .popup-alerta-icone {
-            font-size: 5em;
-            animation: pulse 1s infinite;
-            margin-bottom: 20px;
-        }
-
-        .popup-alerta-titulo {
-            color: #FFD700;
-            font-size: 2em;
-            font-weight: bold;
-            margin-bottom: 15px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
-        }
-
-        .popup-alerta-mensagem {
-            color: white;
-            font-size: 1.2em;
-            margin-bottom: 20px;
-            line-height: 1.5;
-        }
-
-        .popup-alerta-sorteio {
-            background: rgba(255, 255, 255, 0.2);
-            padding: 15px;
-            border-radius: 15px;
-            margin-bottom: 20px;
-            color: white;
-            font-weight: bold;
-        }
-
-        .popup-alerta-btn {
-            background: #FFD700;
-            color: #333;
-            border: none;
-            padding: 15px 30px;
-            border-radius: 30px;
-            font-size: 1.2em;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-        }
-
-        .popup-alerta-btn:hover {
-            transform: scale(1.05);
-            box-shadow: 0 10px 25px rgba(255, 215, 0, 0.5);
-        }
-
-        /* RODAPÉ COM MARCAS */
-        .footer-marcas {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: rgba(0, 0, 0, 0.8);
-            backdrop-filter: blur(15px);
-            border-top: 2px solid rgba(255, 215, 0, 0.3);
-            padding: 15px 0;
-            z-index: 99;
-            overflow: hidden;
-        }
-
-        .footer-marcas-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 20px;
-        }
-
-        .footer-marcas-titulo {
-            text-align: center;
-            color: #FFD700;
-            font-size: 0.9em;
-            font-weight: bold;
-            margin-bottom: 10px;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-        }
-
-        .marcas-carrossel {
-            display: flex;
-            align-items: center;
-            gap: 40px;
-            animation: scrollMarcas 20s linear infinite;
-            width: max-content;
-        }
-
-        .marcas-carrossel:hover {
-            animation-play-state: paused;
-        }
-
-        @keyframes scrollMarcas {
-            0% { transform: translateX(0); }
-            100% { transform: translateX(-50%); }
-        }
-
-        .marca-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 8px;
-            min-width: 120px;
-            transition: all 0.3s;
-        }
-
-        .marca-item:hover {
-            transform: scale(1.1);
-        }
-
-        .marca-imagem-container {
-            width: 80px;
-            height: 80px;
-            border-radius: 50%;
-            background: white;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-            border: 3px solid #FFD700;
-            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.3);
-            transition: all 0.3s;
-        }
-
-        .marca-item:hover .marca-imagem-container {
-            border-color: #FFA500;
-            box-shadow: 0 8px 25px rgba(255, 215, 0, 0.5);
-        }
-
-        .marca-imagem-container img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .marca-imagem-placeholder {
-            font-size: 2em;
-            color: #667eea;
-        }
-
-        .marca-nome {
-            color: white;
-            font-size: 0.85em;
-            font-weight: bold;
-            text-align: center;
-            text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
-        }
-
-        /* Modal */
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.7);
-            backdrop-filter: blur(10px);
-            z-index: 1000;
-            animation: fadeIn 0.3s;
-            overflow-y: auto;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-
-        .modal-content {
-            background: white;
-            border-radius: 25px;
-            padding: 30px;
-            max-width: 600px;
-            margin: 30px auto;
-            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.4);
-            animation: slideIn 0.3s;
-            max-height: 90vh;
-            overflow-y: auto;
-        }
-
-        .modal-content-large {
-            max-width: 800px;
-        }
-
-        .modal-content-chat {
-            max-width: 900px;
-            height: 80vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        @keyframes slideIn {
-            from { transform: translateY(-50px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
-        }
-
-        .modal h2 {
-            margin-bottom: 25px;
-            color: #333;
-            font-size: 1.8em;
-            text-align: center;
-            background: linear-gradient(45deg, #667eea, #764ba2);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .modal h3 {
-            margin: 20px 0 15px;
-            color: #333;
-            font-size: 1.3em;
-        }
-
-        .form-group {
-            margin-bottom: 15px;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 5px;
-            color: #555;
-            font-weight: bold;
-            font-size: 0.9em;
-        }
-
-        .form-group input,
-        .form-group textarea,
-        .form-group select {
-            width: 100%;
-            padding: 10px 15px;
-            border: 2px solid #e0e0e0;
-            border-radius: 12px;
-            font-size: 1em;
-            transition: all 0.3s;
-            background: #f8f9fa;
-        }
-
-        .form-group input:focus,
-        .form-group textarea:focus,
-        .form-group select:focus {
-            outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-        }
-
-        .form-group textarea {
-            height: 80px;
-            resize: vertical;
-        }
-
-        .form-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-        }
-
-        .btn-submit {
-            width: 100%;
-            padding: 12px;
-            background: linear-gradient(45deg, #667eea, #764ba2);
-            color: white;
-            border: none;
-            border-radius: 30px;
-            font-size: 1em;
-            font-weight: bold;
-            cursor: pointer;
-            margin-top: 10px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            transition: all 0.3s;
-        }
-
-        .btn-submit:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
-        }
-
-        .btn-close {
-            background: #dc3545;
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 25px;
-            cursor: pointer;
-            font-weight: bold;
-            margin-top: 10px;
-            width: 100%;
-        }
-
-        .btn-whatsapp {
-            background: #25D366;
-            color: white;
-            width: 100%;
-            padding: 12px;
-            border: none;
-            border-radius: 30px;
-            font-size: 1em;
-            font-weight: bold;
-            cursor: pointer;
-            margin-top: 10px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            transition: all 0.3s;
-        }
-
-        .btn-whatsapp:hover {
-            background: #128C7E;
-            transform: translateY(-2px);
-        }
-
-        .mensagem {
-            padding: 12px;
-            border-radius: 12px;
-            margin-bottom: 15px;
-            text-align: center;
-            font-weight: bold;
-            font-size: 0.9em;
-        }
-
-        .mensagem-sucesso {
-            background: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
-        }
-
-        .mensagem-erro {
-            background: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
-        }
-
-        .mensagem-info {
-            background: #d1ecf1;
-            color: #0c5460;
-            border: 1px solid #bee5eb;
-        }
-
-        .chat-container {
-            display: flex;
-            flex-direction: column;
-            height: 100%;
-            flex: 1;
-        }
-
-        .participantes-lista {
-            background: #f8f9fa;
-            border-radius: 15px;
-            padding: 15px;
-            margin-bottom: 15px;
-            max-height: 200px;
-            overflow-y: auto;
-        }
-
-        .participante-item {
-            display: flex;
-            align-items: center;
-            padding: 8px;
-            margin-bottom: 5px;
-            background: white;
-            border-radius: 10px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-        }
-
-        .participante-avatar {
-            width: 35px;
-            height: 35px;
-            border-radius: 50%;
-            background: linear-gradient(45deg, #667eea, #764ba2);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-weight: bold;
-            margin-right: 10px;
-        }
-
-        .participante-nome {
-            font-weight: bold;
-            color: #333;
-            flex: 1;
-        }
-
-        .participante-numero {
-            margin-left: auto;
-            background: #28a745;
-            color: white;
-            padding: 3px 10px;
-            border-radius: 15px;
-            font-size: 0.85em;
-            font-weight: bold;
-        }
-
-        .participante-status {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #28a745;
-            margin-left: 10px;
-        }
-
-        .chat-mensagens {
-            flex: 1;
-            overflow-y: auto;
-            padding: 15px;
-            background: #f8f9fa;
-            border-radius: 15px;
-            margin-bottom: 15px;
-            min-height: 300px;
-            max-height: 400px;
-        }
-
-        .chat-mensagem {
-            margin-bottom: 10px;
-            padding: 10px 15px;
-            border-radius: 15px;
-            max-width: 70%;
-            word-wrap: break-word;
-            animation: mensagemEntrada 0.3s;
-        }
-
-        @keyframes mensagemEntrada {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .chat-mensagem-propria {
-            background: linear-gradient(45deg, #667eea, #764ba2);
-            color: white;
-            margin-left: auto;
-            border-bottom-right-radius: 5px;
-        }
-
-        .chat-mensagem-outra {
-            background: white;
-            color: #333;
-            border: 1px solid #e0e0e0;
-            border-bottom-left-radius: 5px;
-        }
-
-        .chat-mensagem-sistema {
-            background: #fff3cd;
-            color: #856404;
-            text-align: center;
-            max-width: 100%;
-            font-size: 0.9em;
-            border: 1px solid #ffc107;
-        }
-
-        .chat-mensagem-adm {
-            background: linear-gradient(135deg, #dc3545, #c82333);
-            color: white;
-            border: 2px solid #ff4757;
-            box-shadow: 0 4px 15px rgba(220, 53, 69, 0.4);
-            position: relative;
-            animation: admMensagemEntrada 0.5s;
-        }
-
-        @keyframes admMensagemEntrada {
-            from { opacity: 0; transform: translateX(-20px); }
-            to { opacity: 1; transform: translateX(0); }
-        }
-
-        .chat-mensagem-staff {
-            background: linear-gradient(135deg, #6c5ce7, #a855f7);
-            color: white;
-            border: 2px solid #8b5cf6;
-            box-shadow: 0 4px 15px rgba(108, 92, 231, 0.4);
-            animation: staffMensagemEntrada 0.5s;
-        }
-
-        @keyframes staffMensagemEntrada {
-            from { opacity: 0; transform: translateX(-20px); }
-            to { opacity: 1; transform: translateX(0); }
-        }
-
-        .chat-mensagem-vip {
-            background: linear-gradient(135deg, #00b894, #00cec9);
-            color: white;
-            border: 2px solid #00d2d3;
-            box-shadow: 0 4px 15px rgba(0, 184, 148, 0.4);
-            animation: vipMensagemEntrada 0.5s;
-        }
-
-        @keyframes vipMensagemEntrada {
-            from { opacity: 0; transform: scale(0.9); }
-            to { opacity: 1; transform: scale(1); }
-        }
-
-        .chat-mensagem-adm .coroa-icone,
-        .chat-mensagem-staff .staff-icone,
-        .chat-mensagem-vip .estrela-icone {
-            font-size: 1.2em;
-            margin-right: 5px;
-            animation: iconeBrilho 1s infinite;
-        }
-
-        @keyframes iconeBrilho {
-            0%, 100% { text-shadow: 0 0 5px rgba(255, 215, 0, 0.5); transform: scale(1); }
-            50% { text-shadow: 0 0 20px rgba(255, 215, 0, 0.8); transform: scale(1.1); }
-        }
-
-        .chat-mensagem-nome {
-            font-weight: bold;
-            font-size: 0.8em;
-            margin-bottom: 3px;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .chat-mensagem-hora {
-            font-size: 0.7em;
-            opacity: 0.7;
-            text-align: right;
-            margin-top: 3px;
-        }
-
-        .chat-input-area {
-            display: flex;
-            gap: 10px;
-            align-items: center;
-        }
-
-        .chat-input {
-            flex: 1;
-            padding: 12px 15px;
-            border: 2px solid #e0e0e0;
-            border-radius: 25px;
-            font-size: 1em;
-            transition: all 0.3s;
-        }
-
-        .chat-input:focus {
-            outline: none;
-            border-color: #667eea;
-        }
-
-        .chat-btn-enviar {
-            padding: 12px 25px;
-            background: linear-gradient(45deg, #667eea, #764ba2);
-            color: white;
-            border: none;
-            border-radius: 25px;
-            cursor: pointer;
-            font-weight: bold;
-            transition: all 0.3s;
-            white-space: nowrap;
-        }
-
-        .chat-btn-enviar:hover {
-            transform: scale(1.05);
-            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
-        }
-
-        .lista-usuarios {
-            max-height: 300px;
-            overflow-y: auto;
-            margin: 15px 0;
-        }
-
-        .usuario-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 10px;
-            background: #f8f9fa;
-            border-radius: 10px;
-            margin-bottom: 8px;
-        }
-
-        .usuario-info {
-            flex: 1;
-        }
-
-        .usuario-creditos {
-            font-weight: bold;
-            color: #667eea;
-            margin: 0 15px;
-        }
-
-        .usuario-acoes {
-            display: flex;
-            gap: 10px;
-            align-items: center;
-        }
-
-        .credito-input {
-            width: 80px;
-            padding: 5px;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-            text-align: center;
-        }
-
-        .btn-credito-add {
-            background: #28a745;
-            color: white;
-            border: none;
-            padding: 5px 10px;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 0.8em;
-        }
-
-        .btn-credito-remove {
-            background: #ffc107;
-            color: #333;
-            border: none;
-            padding: 5px 10px;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 0.8em;
-        }
-
-        .sorteio-admin-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 10px;
-            background: #f8f9fa;
-            border-radius: 10px;
-            margin-bottom: 8px;
-        }
-
-        .marca-admin-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 10px;
-            background: #f8f9fa;
-            border-radius: 10px;
-            margin-bottom: 8px;
-        }
-
-        .marca-admin-info {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .marca-admin-miniatura {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: #667eea;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-        }
-
-        .marca-admin-miniatura img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .footer-admin {
-            position: fixed;
-            bottom: 0;
-            right: 0;
-            padding: 10px;
-            z-index: 100;
-        }
-
-        .adm-badge {
-            background: linear-gradient(45deg, #dc3545, #ff4757);
-            color: white;
-            padding: 2px 8px;
-            border-radius: 10px;
-            font-size: 0.7em;
-            font-weight: bold;
-            display: inline-flex;
-            align-items: center;
-            gap: 3px;
-            margin-left: 5px;
-        }
-
-        .painel-staff-info {
-            background: linear-gradient(135deg, #6c5ce7, #a855f7);
-            color: white;
-            padding: 15px;
-            border-radius: 15px;
-            margin-bottom: 20px;
-            text-align: center;
-        }
-
-        .painel-staff-info h3 {
-            color: white;
-            margin: 0 0 10px 0;
-        }
-
-        @media (max-width: 768px) {
-            .form-row { grid-template-columns: 1fr; }
-            .header { flex-direction: column; text-align: center; }
-            .user-area { justify-content: center; }
-            .chat-mensagem { max-width: 85%; }
-            body { padding-bottom: 180px; }
-            .popup-alerta-content { margin: 20px; padding: 30px; }
-            .popup-alerta-titulo { font-size: 1.5em; }
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; position: relative; padding-bottom: 200px; }
+        .background-pattern { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-image: radial-gradient(circle at 20% 50%, rgba(255,255,255,0.1) 1px, transparent 1px), radial-gradient(circle at 80% 50%, rgba(255,255,255,0.1) 1px, transparent 1px); background-size: 50px 50px; pointer-events: none; z-index: 0; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; position: relative; z-index: 1; }
+        .header { background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(20px); border-radius: 20px; padding: 25px 30px; margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2); border: 1px solid rgba(255, 255, 255, 0.2); flex-wrap: wrap; gap: 15px; }
+        .logo { font-size: 2.2em; font-weight: bold; background: linear-gradient(45deg, #FFD700, #FFA500); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .user-area { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
+        .saldo-container { display: flex; align-items: center; background: rgba(255, 255, 255, 0.2); padding: 12px 25px; border-radius: 30px; color: white; border: 2px solid rgba(255, 255, 255, 0.3); backdrop-filter: blur(10px); }
+        .saldo-icon { font-size: 1.5em; margin-right: 10px; animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+        .saldo-valor { font-size: 1.3em; font-weight: bold; color: #FFD700; }
+        .btn { padding: 12px 25px; border-radius: 30px; cursor: pointer; font-size: 1em; font-weight: bold; border: none; transition: all 0.3s; text-transform: uppercase; letter-spacing: 1px; white-space: nowrap; }
+        .btn-login { background: linear-gradient(45deg, #FFD700, #FFA500); color: #333; box-shadow: 0 5px 20px rgba(255, 215, 0, 0.3); }
+        .btn-login:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(255, 215, 0, 0.5); }
+        .btn-creditos { background: linear-gradient(45deg, #28a745, #20c997); color: white; padding: 8px 15px; font-size: 0.9em; box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3); }
+        .btn-creditos:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(40, 167, 69, 0.5); }
+        .btn-vip { background: linear-gradient(45deg, #FFD700, #FFA500); color: #333; padding: 12px 25px; font-weight: bold; box-shadow: 0 5px 20px rgba(255, 215, 0, 0.5); animation: brilhoVip 2s infinite; display: flex; align-items: center; gap: 8px; }
+        @keyframes brilhoVip { 0%, 100% { box-shadow: 0 5px 20px rgba(255, 215, 0, 0.5); } 50% { box-shadow: 0 5px 35px rgba(255, 215, 0, 0.8); } }
+        .btn-vip:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(255, 215, 0, 0.7); }
+        .vip-badge { background: linear-gradient(45deg, #FFD700, #FFA500); color: #333; padding: 3px 10px; border-radius: 15px; font-size: 0.75em; font-weight: bold; display: inline-flex; align-items: center; gap: 3px; animation: brilhoVip 2s infinite; }
+        .staff-badge { background: linear-gradient(45deg, #6c5ce7, #a855f7); color: white; padding: 3px 10px; border-radius: 15px; font-size: 0.75em; font-weight: bold; display: inline-flex; align-items: center; gap: 3px; }
+        .btn-admin { background: transparent; color: rgba(255, 255, 255, 0.3); border: 1px solid rgba(255, 255, 255, 0.2); padding: 5px 12px; font-size: 0.7em; position: fixed; bottom: 20px; right: 20px; opacity: 0.3; z-index: 100; }
+        .btn-admin:hover { opacity: 1; color: white; border-color: white; }
+        .btn-sair { background: rgba(220, 53, 69, 0.8); color: white; padding: 8px 20px; font-size: 0.9em; }
+        .btn-excluir { background: #dc3545; color: white; padding: 5px 15px; font-size: 0.8em; border-radius: 15px; cursor: pointer; border: none; }
+        .btn-excluir:hover { background: #c82333; transform: scale(1.05); }
+        .btn-ver-participantes { background: linear-gradient(45deg, #17a2b8, #138496); color: white; padding: 8px 15px; font-size: 0.85em; border-radius: 20px; border: none; cursor: pointer; transition: all 0.3s; margin-top: 10px; width: 100%; }
+        .btn-ver-participantes:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(23, 162, 184, 0.4); }
+        .sorteios-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 30px; margin-top: 30px; }
+        .sorteio-card { background: rgba(255, 255, 255, 0.95); border-radius: 20px; overflow: hidden; box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2); transition: all 0.3s; border: 1px solid rgba(255, 255, 255, 0.3); position: relative; }
+        .sorteio-card:hover { transform: translateY(-10px); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3); }
+        .sorteio-card.encerrado { opacity: 0.8; border: 2px solid #28a745; }
+        .sorteio-card.encerrado .sorteio-imagem::after { content: '🏆 SORTEIO REALIZADO'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(40, 167, 69, 0.9); color: white; padding: 15px 30px; border-radius: 15px; font-weight: bold; font-size: 1.2em; z-index: 2; text-align: center; box-shadow: 0 5px 20px rgba(0,0,0,0.3); }
+        .sorteio-imagem { width: 100%; height: 220px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; color: white; font-size: 4em; position: relative; overflow: hidden; }
+        .sorteio-imagem::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%); animation: rotate 10s linear infinite; }
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .sorteio-imagem img { width: 100%; height: 100%; object-fit: cover; position: relative; z-index: 1; }
+        .sorteio-info { padding: 25px; }
+        .sorteio-titulo { font-size: 1.4em; font-weight: bold; margin-bottom: 15px; color: #333; background: linear-gradient(45deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .sorteio-premio { color: #FFD700; font-weight: bold; font-size: 1.1em; margin-bottom: 10px; background: rgba(255, 215, 0, 0.1); padding: 8px 15px; border-radius: 20px; display: inline-block; }
+        .sorteio-descricao { color: #666; margin-bottom: 20px; font-size: 0.95em; line-height: 1.5; }
+        .sorteio-data { background: rgba(102, 126, 234, 0.1); padding: 10px; border-radius: 10px; margin-bottom: 15px; text-align: center; font-size: 0.9em; color: #667eea; font-weight: bold; }
+        .sorteio-data .data-hora { font-size: 1.1em; color: #764ba2; }
+        .sorteio-contador { background: linear-gradient(45deg, #ffc107, #ff9800); color: white; padding: 8px; border-radius: 10px; text-align: center; margin-bottom: 15px; font-weight: bold; }
+        .sorteio-contador.alerta-5min { background: linear-gradient(45deg, #dc3545, #ff4757); animation: piscarAlerta 0.5s infinite; }
+        @keyframes piscarAlerta { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+        .sorteio-detalhes { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding: 15px; background: rgba(102, 126, 234, 0.05); border-radius: 15px; }
+        .sorteio-participantes { color: #666; font-size: 0.9em; }
+        .sorteio-valor { background: linear-gradient(45deg, #667eea, #764ba2); color: white; padding: 8px 20px; border-radius: 25px; font-weight: bold; box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3); }
+        .desconto-vip { background: linear-gradient(45deg, #FFD700, #FFA500); color: #333; padding: 5px 10px; border-radius: 10px; font-size: 0.8em; font-weight: bold; display: inline-block; margin-top: 5px; }
+        .numero-sorte { background: linear-gradient(45deg, #28a745, #20c997); color: white; padding: 15px; border-radius: 15px; text-align: center; margin: 15px 0; font-weight: bold; }
+        .numero-sorte .numero { font-size: 2em; display: block; }
+        .vencedor-anuncio { background: linear-gradient(45deg, #FFD700, #FFA500); color: #333; padding: 15px; border-radius: 15px; text-align: center; margin: 15px 0; font-weight: bold; animation: brilho 1s infinite; }
+        @keyframes brilho { 0%, 100% { box-shadow: 0 0 10px rgba(255, 215, 0, 0.5); } 50% { box-shadow: 0 0 30px rgba(255, 215, 0, 0.8); } }
+        .vencedor-anuncio .vencedor-nome { font-size: 1.3em; display: block; margin: 5px 0; }
+        .vencedor-anuncio .vencedor-numero { font-size: 2em; display: block; color: #dc3545; }
+        .btn-participar { width: 100%; padding: 15px; background: linear-gradient(45deg, #FFD700, #FFA500); color: #333; border: none; border-radius: 30px; font-size: 1.1em; font-weight: bold; cursor: pointer; transition: all 0.3s; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 10px; }
+        .btn-participar:hover:not(:disabled) { transform: scale(1.02); box-shadow: 0 10px 25px rgba(255, 215, 0, 0.4); }
+        .btn-participar:disabled { background: #ccc; cursor: not-allowed; }
+        .qrcode-container { display: flex; flex-direction: column; align-items: center; padding: 20px; background: white; border-radius: 15px; margin: 20px 0; }
+        .qrcode-box { padding: 15px; background: white; border-radius: 10px; display: inline-block; }
+        .pix-info { background: #f8f9fa; padding: 15px; border-radius: 10px; margin-top: 15px; width: 100%; text-align: center; }
+        .pix-chave { font-weight: bold; color: #667eea; font-size: 1.1em; margin: 10px 0; word-break: break-all; }
+        .btn-copiar { background: #667eea; color: white; border: none; padding: 10px 20px; border-radius: 20px; cursor: pointer; font-weight: bold; margin-top: 10px; transition: all 0.3s; }
+        .btn-copiar:hover { background: #764ba2; transform: scale(1.05); }
+        .popup-alerta { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.8); z-index: 9999; justify-content: center; align-items: center; animation: fadeIn 0.5s; }
+        .popup-alerta.mostrar { display: flex; }
+        .popup-alerta-content { background: linear-gradient(135deg, #dc3545, #ff4757); border-radius: 25px; padding: 40px; max-width: 500px; text-align: center; box-shadow: 0 25px 70px rgba(220, 53, 69, 0.6); animation: slideDown 0.5s; border: 3px solid #FFD700; }
+        @keyframes slideDown { from { transform: translateY(-100px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .popup-alerta-icone { font-size: 5em; animation: pulse 1s infinite; margin-bottom: 20px; }
+        .popup-alerta-titulo { color: #FFD700; font-size: 2em; font-weight: bold; margin-bottom: 15px; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+        .popup-alerta-mensagem { color: white; font-size: 1.2em; margin-bottom: 20px; line-height: 1.5; }
+        .popup-alerta-sorteio { background: rgba(255, 255, 255, 0.2); padding: 15px; border-radius: 15px; margin-bottom: 20px; color: white; font-weight: bold; }
+        .popup-alerta-btn { background: #FFD700; color: #333; border: none; padding: 15px 30px; border-radius: 30px; font-size: 1.2em; font-weight: bold; cursor: pointer; transition: all 0.3s; text-transform: uppercase; letter-spacing: 2px; }
+        .footer-marcas { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(15px); border-top: 2px solid rgba(255, 215, 0, 0.3); padding: 15px 0; z-index: 99; overflow: hidden; }
+        .footer-marcas-container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        .footer-marcas-titulo { text-align: center; color: #FFD700; font-size: 0.9em; font-weight: bold; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 2px; }
+        .marcas-carrossel { display: flex; align-items: center; gap: 40px; animation: scrollMarcas 20s linear infinite; width: max-content; }
+        .marcas-carrossel:hover { animation-play-state: paused; }
+        @keyframes scrollMarcas { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        .marca-item { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 120px; transition: all 0.3s; }
+        .marca-item:hover { transform: scale(1.1); }
+        .marca-imagem-container { width: 80px; height: 80px; border-radius: 50%; background: white; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 3px solid #FFD700; box-shadow: 0 5px 15px rgba(255, 215, 0, 0.3); }
+        .marca-imagem-container img { width: 100%; height: 100%; object-fit: cover; }
+        .marca-imagem-placeholder { font-size: 2em; color: #667eea; }
+        .marca-nome { color: white; font-size: 0.85em; font-weight: bold; text-align: center; text-shadow: 1px 1px 3px rgba(0,0,0,0.5); }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(10px); z-index: 1000; animation: fadeIn 0.3s; overflow-y: auto; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .modal-content { background: white; border-radius: 25px; padding: 30px; max-width: 600px; margin: 30px auto; box-shadow: 0 25px 70px rgba(0, 0, 0, 0.4); animation: slideIn 0.3s; max-height: 90vh; overflow-y: auto; }
+        .modal-content-large { max-width: 800px; }
+        .modal-content-chat { max-width: 900px; height: 80vh; display: flex; flex-direction: column; }
+        @keyframes slideIn { from { transform: translateY(-50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .modal h2 { margin-bottom: 25px; color: #333; font-size: 1.8em; text-align: center; background: linear-gradient(45deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .modal h3 { margin: 20px 0 15px; color: #333; font-size: 1.3em; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; color: #555; font-weight: bold; font-size: 0.9em; }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 10px 15px; border: 2px solid #e0e0e0; border-radius: 12px; font-size: 1em; transition: all 0.3s; background: #f8f9fa; }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus { outline: none; border-color: #667eea; box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1); }
+        .form-group textarea { height: 80px; resize: vertical; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .btn-submit { width: 100%; padding: 12px; background: linear-gradient(45deg, #667eea, #764ba2); color: white; border: none; border-radius: 30px; font-size: 1em; font-weight: bold; cursor: pointer; margin-top: 10px; text-transform: uppercase; letter-spacing: 1px; transition: all 0.3s; }
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3); }
+        .btn-close { background: #dc3545; color: white; border: none; padding: 10px 20px; border-radius: 25px; cursor: pointer; font-weight: bold; margin-top: 10px; width: 100%; }
+        .btn-whatsapp { background: #25D366; color: white; width: 100%; padding: 12px; border: none; border-radius: 30px; font-size: 1em; font-weight: bold; cursor: pointer; margin-top: 10px; text-transform: uppercase; letter-spacing: 1px; transition: all 0.3s; }
+        .mensagem { padding: 12px; border-radius: 12px; margin-bottom: 15px; text-align: center; font-weight: bold; font-size: 0.9em; }
+        .mensagem-sucesso { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .mensagem-erro { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .mensagem-info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        .chat-container { display: flex; flex-direction: column; height: 100%; flex: 1; }
+        .participantes-lista { background: #f8f9fa; border-radius: 15px; padding: 15px; margin-bottom: 15px; max-height: 200px; overflow-y: auto; }
+        .participante-item { display: flex; align-items: center; padding: 8px; margin-bottom: 5px; background: white; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .participante-avatar { width: 35px; height: 35px; border-radius: 50%; background: linear-gradient(45deg, #667eea, #764ba2); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; margin-right: 10px; }
+        .participante-nome { font-weight: bold; color: #333; flex: 1; }
+        .participante-numero { margin-left: auto; background: #28a745; color: white; padding: 3px 10px; border-radius: 15px; font-size: 0.85em; font-weight: bold; }
+        .participante-status { width: 8px; height: 8px; border-radius: 50%; background: #28a745; margin-left: 10px; }
+        .chat-mensagens { flex: 1; overflow-y: auto; padding: 15px; background: #f8f9fa; border-radius: 15px; margin-bottom: 15px; min-height: 300px; max-height: 400px; }
+        .chat-mensagem { margin-bottom: 10px; padding: 10px 15px; border-radius: 15px; max-width: 70%; word-wrap: break-word; animation: mensagemEntrada 0.3s; }
+        @keyframes mensagemEntrada { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .chat-mensagem-propria { background: linear-gradient(45deg, #667eea, #764ba2); color: white; margin-left: auto; border-bottom-right-radius: 5px; }
+        .chat-mensagem-outra { background: white; color: #333; border: 1px solid #e0e0e0; border-bottom-left-radius: 5px; }
+        .chat-mensagem-sistema { background: #fff3cd; color: #856404; text-align: center; max-width: 100%; font-size: 0.9em; border: 1px solid #ffc107; }
+        .chat-mensagem-adm { background: linear-gradient(135deg, #dc3545, #c82333); color: white; border: 2px solid #ff4757; box-shadow: 0 4px 15px rgba(220, 53, 69, 0.4); }
+        .chat-mensagem-staff { background: linear-gradient(135deg, #6c5ce7, #a855f7); color: white; border: 2px solid #8b5cf6; box-shadow: 0 4px 15px rgba(108, 92, 231, 0.4); }
+        .chat-mensagem-vip { background: linear-gradient(135deg, #00b894, #00cec9); color: white; border: 2px solid #00d2d3; box-shadow: 0 4px 15px rgba(0, 184, 148, 0.4); }
+        .chat-mensagem-nome { font-weight: bold; font-size: 0.8em; margin-bottom: 3px; display: flex; align-items: center; gap: 5px; }
+        .chat-mensagem-hora { font-size: 0.7em; opacity: 0.7; text-align: right; margin-top: 3px; }
+        .chat-input-area { display: flex; gap: 10px; align-items: center; }
+        .chat-input { flex: 1; padding: 12px 15px; border: 2px solid #e0e0e0; border-radius: 25px; font-size: 1em; }
+        .chat-btn-enviar { padding: 12px 25px; background: linear-gradient(45deg, #667eea, #764ba2); color: white; border: none; border-radius: 25px; cursor: pointer; font-weight: bold; }
+        .lista-usuarios { max-height: 300px; overflow-y: auto; margin: 15px 0; }
+        .usuario-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #f8f9fa; border-radius: 10px; margin-bottom: 8px; }
+        .usuario-info { flex: 1; }
+        .usuario-creditos { font-weight: bold; color: #667eea; margin: 0 15px; }
+        .usuario-acoes { display: flex; gap: 10px; align-items: center; }
+        .credito-input { width: 80px; padding: 5px; border: 1px solid #ddd; border-radius: 5px; text-align: center; }
+        .btn-credito-add { background: #28a745; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 0.8em; }
+        .btn-credito-remove { background: #ffc107; color: #333; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 0.8em; }
+        .sorteio-admin-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #f8f9fa; border-radius: 10px; margin-bottom: 8px; }
+        .marca-admin-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #f8f9fa; border-radius: 10px; margin-bottom: 8px; }
+        .marca-admin-info { display: flex; align-items: center; gap: 10px; }
+        .marca-admin-miniatura { width: 40px; height: 40px; border-radius: 50%; background: #667eea; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .marca-admin-miniatura img { width: 100%; height: 100%; object-fit: cover; }
+        .adm-badge { background: linear-gradient(45deg, #dc3545, #ff4757); color: white; padding: 2px 8px; border-radius: 10px; font-size: 0.7em; font-weight: bold; display: inline-flex; align-items: center; gap: 3px; margin-left: 5px; }
+        .painel-staff-info { background: linear-gradient(135deg, #6c5ce7, #a855f7); color: white; padding: 15px; border-radius: 15px; margin-bottom: 20px; text-align: center; }
+        @media (max-width: 768px) { .form-row { grid-template-columns: 1fr; } .header { flex-direction: column; text-align: center; } .user-area { justify-content: center; } .chat-mensagem { max-width: 85%; } body { padding-bottom: 180px; } }
     </style>
 </head>
 <body>
     <div class="background-pattern"></div>
-    
-    <!-- POPUP DE ALERTA 5 MINUTOS -->
     <div class="popup-alerta" id="popupAlerta">
         <div class="popup-alerta-content">
             <div class="popup-alerta-icone">⏰</div>
             <div class="popup-alerta-titulo">⚠️ ATENÇÃO!</div>
-            <div class="popup-alerta-mensagem">
-                O SORTEIO VAI COMEÇAR EM 5 MINUTOS!<br>
-                ENTREM E FIQUEM NA EXPECTATIVA<br>
-                <strong style="font-size: 1.3em;">BOA SORTE A TODOS! 🍀</strong>
-            </div>
-            <div class="popup-alerta-sorteio" id="popupSorteioNome">
-                🎁 Nome do Sorteio
-            </div>
-            <button class="popup-alerta-btn" onclick="fecharPopupAlerta()">
-                👍 ESTOU PREPARADO!
-            </button>
+            <div class="popup-alerta-mensagem">O SORTEIO VAI COMEÇAR EM 5 MINUTOS!<br>ENTREM E FIQUEM NA EXPECTATIVA<br><strong style="font-size: 1.3em;">BOA SORTE A TODOS! 🍀</strong></div>
+            <div class="popup-alerta-sorteio" id="popupSorteioNome">🎁 Nome do Sorteio</div>
+            <button class="popup-alerta-btn" onclick="fecharPopupAlerta()">👍 ESTOU PREPARADO!</button>
         </div>
     </div>
-
     <div class="container">
         <div class="header">
             <div class="logo">🎰 Sorteios Bet</div>
             <div class="user-area">
-                <button class="btn btn-vip" id="btnVip" onclick="abrirModalVip()" title="Seja VIP e ganhe 5% de desconto!">
-                    👑 Quero ser VIP
-                </button>
-                <div class="saldo-container" id="saldoContainer" style="display: none;">
-                    <span class="saldo-icon">💰</span>
-                    <span class="saldo-valor" id="saldoValor">0 créditos</span>
-                </div>
-                <button class="btn btn-creditos" id="btnCreditos" style="display: none;" onclick="abrirAdicionarCreditos()">
-                    ➕ Créditos
-                </button>
-                <button class="btn btn-login" id="btnLogin" onclick="abrirLogin()">
-                    👤 Entrar / Cadastrar
-                </button>
-                <button class="btn btn-sair" id="btnSair" style="display: none;" onclick="sair()">
-                    Sair
-                </button>
+                <button class="btn btn-vip" id="btnVip" onclick="abrirModalVip()">👑 Quero ser VIP</button>
+                <div class="saldo-container" id="saldoContainer" style="display: none;"><span class="saldo-icon">💰</span><span class="saldo-valor" id="saldoValor">0 créditos</span></div>
+                <button class="btn btn-creditos" id="btnCreditos" style="display: none;" onclick="abrirAdicionarCreditos()">➕ Créditos</button>
+                <button class="btn btn-login" id="btnLogin" onclick="abrirLogin()">👤 Entrar / Cadastrar</button>
+                <button class="btn btn-sair" id="btnSair" style="display: none;" onclick="sair()">Sair</button>
             </div>
         </div>
-
         <div class="sorteios-grid" id="sorteiosGrid"></div>
     </div>
-
-    <!-- Rodapé com Marcas -->
     <div class="footer-marcas" id="footerMarcas">
-        <div class="footer-marcas-container">
-            <div class="footer-marcas-titulo">🌟 Parceiros e Patrocinadores 🌟</div>
-            <div style="overflow: hidden;">
-                <div class="marcas-carrossel" id="marcasCarrossel"></div>
-            </div>
-        </div>
+        <div class="footer-marcas-container"><div class="footer-marcas-titulo">🌟 Parceiros e Patrocinadores 🌟</div><div style="overflow: hidden;"><div class="marcas-carrossel" id="marcasCarrossel"></div></div></div>
     </div>
-
-    <!-- Botão ADM discreto -->
-    <button class="btn btn-admin" onclick="abrirLoginADM()" title="Área Administrativa/Staff">⚙️</button>
-
-    <!-- Modal VIP com QR Code PIX -->
-    <div class="modal" id="modalVip">
-        <div class="modal-content">
-            <h2>👑 Torne-se VIP</h2>
-            <div id="mensagemVip"></div>
-            <div style="text-align: center; margin: 20px 0;">
-                <span style="font-size: 4em;">🌟</span>
-                <h3 style="color: #FFD700; margin: 15px 0;">Benefícios VIP</h3>
-                <div style="background: linear-gradient(45deg, #FFD700, #FFA500); padding: 20px; border-radius: 15px; color: #333; margin: 20px 0;">
-                    <p style="font-size: 1.1em; margin: 10px 0;">✨ 5% de desconto em todas as participações</p>
-                    <p style="font-size: 1.1em; margin: 10px 0;">🌟 Chat destacado com estrela e cor verde</p>
-                    <p style="font-size: 1.1em; margin: 10px 0;">👑 Badge VIP exclusivo</p>
-                    <p style="font-size: 1.1em; margin: 10px 0;">💰 Economia garantida em todos os sorteios</p>
-                </div>
-                <p style="color: #666; margin: 15px 0;">Valor único: <strong style="color: #FFD700; font-size: 1.5em;">R$ 29,90</strong></p>
-                
-                <!-- QR Code PIX -->
-                <div class="qrcode-container">
-                    <h4 style="margin-bottom: 15px;">📱 Pague com PIX</h4>
-                    <div class="qrcode-box" id="qrcodeVip"></div>
-                    <div class="pix-info">
-                        <p><strong>Chave PIX (CPF):</strong></p>
-                        <p class="pix-chave" id="pixChaveVip">061.566.411-30</p>
-                        <button class="btn-copiar" onclick="copiarPix('06156641130', 'mensagemVip')">📋 Copiar Chave PIX</button>
-                    </div>
-                    <p style="margin-top: 15px; color: #666; font-size: 0.9em;">
-                        Após o pagamento, envie o comprovante no WhatsApp para ativação imediata!
-                    </p>
-                    <button class="btn-whatsapp" onclick="enviarComprovanteVip()">
-                        📱 Enviar Comprovante
-                    </button>
-                </div>
-            </div>
-            <button class="btn-close" onclick="fecharModal('modalVip')">Fechar</button>
-        </div>
-    </div>
-
-    <!-- Modal de Login -->
-    <div class="modal" id="modalLogin">
-        <div class="modal-content">
-            <h2>🔐 Login / Cadastro</h2>
-            <div id="mensagemLogin"></div>
-            <div class="form-group"><label>Nome de usuário</label><input type="text" id="loginUsuario" placeholder="Digite seu usuário"></div>
-            <div class="form-group"><label>Senha</label><input type="password" id="loginSenha" placeholder="Digite sua senha"></div>
-            <button class="btn-submit" onclick="fazerLogin()">Entrar</button>
-            <button class="btn-submit" style="background: #6c757d; margin-top: 10px;" onclick="fazerCadastro()">Criar Nova Conta</button>
-            <button class="btn-close" onclick="fecharModal('modalLogin')">Fechar</button>
-        </div>
-    </div>
-
-    <!-- Modal Adicionar Créditos com QR Code PIX -->
-    <div class="modal" id="modalCreditos">
-        <div class="modal-content">
-            <h2>💳 Comprar Créditos</h2>
-            <div id="mensagemCreditos"></div>
-            <div class="form-group"><label>Seu usuário</label><input type="text" id="creditosUsuario" readonly></div>
-            <div class="form-group"><label>Valor desejado (R$)</label><input type="number" id="creditosValor" placeholder="Ex: 50.00" step="0.01" min="1" oninput="atualizarQRCodeCredito()"></div>
-            <div class="form-group"><label>Quantidade de créditos</label><input type="text" id="creditosQuantidade" readonly></div>
-            
-            <!-- QR Code PIX para Créditos -->
-            <div class="qrcode-container" id="qrcodeContainerCredito" style="display: none;">
-                <h4 style="margin-bottom: 15px;">📱 Pague com PIX</h4>
-                <div class="qrcode-box" id="qrcodeCredito"></div>
-                <div class="pix-info">
-                    <p><strong>Chave PIX (CPF):</strong></p>
-                    <p class="pix-chave">061.566.411-30</p>
-                    <p><strong>Valor:</strong> <span id="pixValorCredito" style="color: #28a745; font-size: 1.2em;">R$ 0,00</span></p>
-                    <button class="btn-copiar" onclick="copiarPix('06156641130', 'mensagemCreditos')">📋 Copiar Chave PIX</button>
-                </div>
-                <p style="margin-top: 15px; color: #666; font-size: 0.9em;">
-                    Após o pagamento, envie o comprovante no WhatsApp para receber seus créditos!
-                </p>
-                <button class="btn-whatsapp" onclick="enviarComprovanteCreditos()">
-                    📱 Enviar Comprovante
-                </button>
-            </div>
-            
-            <button class="btn-close" onclick="fecharModal('modalCreditos')">Fechar</button>
-        </div>
-    </div>
-
-    <!-- Modal Participantes e Chat -->
-    <div class="modal" id="modalParticipantes">
-        <div class="modal-content modal-content-chat">
-            <h2 id="modalParticipantesTitulo">👥 Participantes do Sorteio</h2>
-            <div class="chat-container">
-                <div class="participantes-lista" id="participantesLista"></div>
-                <div class="chat-mensagens" id="chatMensagens"></div>
-                <div class="chat-input-area">
-                    <input type="text" class="chat-input" id="chatInput" placeholder="Digite sua mensagem..." onkeypress="if(event.key==='Enter') enviarMensagem()">
-                    <button class="chat-btn-enviar" onclick="enviarMensagem()">📤 Enviar</button>
-                </div>
-            </div>
-            <button class="btn-close" onclick="fecharModal('modalParticipantes')">Fechar</button>
-        </div>
-    </div>
-
-    <!-- Modal de Login ADM/Staff -->
-    <div class="modal" id="modalLoginADM">
-        <div class="modal-content">
-            <h2>⚙️ Acesso Administrativo</h2>
-            <div id="mensagemLoginADM"></div>
-            <div class="form-group"><label>Usuário</label><input type="text" id="admUsuario" placeholder="Digite seu usuário"></div>
-            <div class="form-group"><label>Senha</label><input type="password" id="admSenha" placeholder="Digite sua senha"></div>
-            <button class="btn-submit" onclick="loginADM()">Acessar Painel</button>
-            <button class="btn-close" onclick="fecharModal('modalLoginADM')">Fechar</button>
-        </div>
-    </div>
-
-    <!-- Modal Painel ADM -->
-    <div class="modal" id="modalPainelADM">
-        <div class="modal-content modal-content-large">
-            <h2 id="painelTitulo">🎯 Painel Administrativo</h2>
-            <div id="mensagemADM"></div>
-            
-            <div id="secaoADMCompleta">
-                <h3>📊 Criar Novo Sorteio</h3>
-                <div class="form-row">
-                    <div class="form-group"><label>Nome do Sorteio</label><input type="text" id="sorteioNome" placeholder="Ex: iPhone 15 Pro Max"></div>
-                    <div class="form-group"><label>Prêmio</label><input type="text" id="sorteioPremio" placeholder="Ex: iPhone 15 Pro Max 256GB"></div>
-                </div>
-                <div class="form-row">
-                    <div class="form-group"><label>Valor do Prêmio (R$)</label><input type="number" id="sorteioValorPremio" placeholder="Ex: 9999.90" step="0.01"></div>
-                    <div class="form-group"><label>Valor da Inscrição (R$)</label><input type="number" id="sorteioValorInscricao" placeholder="Ex: 10.00" step="0.01"></div>
-                </div>
-                <div class="form-row">
-                    <div class="form-group"><label>Data do Sorteio</label><input type="date" id="sorteioData" min=""></div>
-                    <div class="form-group"><label>Hora do Sorteio</label><input type="time" id="sorteioHora"></div>
-                </div>
-                <div class="form-row">
-                    <div class="form-group"><label>Máximo de participantes</label><input type="number" id="sorteioMaxParticipantes" placeholder="Ex: 1000"></div>
-                    <div class="form-group"><label>Imagem (URL)</label><input type="url" id="sorteioImagem" placeholder="https://exemplo.com/imagem.jpg"></div>
-                </div>
-                <div class="form-group"><label>Descrição</label><textarea id="sorteioDescricao" placeholder="Descreva os detalhes do sorteio..."></textarea></div>
-                <button class="btn-submit" onclick="criarSorteio()">🎉 Criar Sorteio</button>
-
-                <h3>🌟 Gerenciar Marcas/Patrocinadores</h3>
-                <div class="form-row">
-                    <div class="form-group"><label>Nome da Marca</label><input type="text" id="marcaNome" placeholder="Ex: Nike, Apple, etc."></div>
-                    <div class="form-group"><label>URL da Imagem (logo)</label><input type="url" id="marcaImagem" placeholder="https://exemplo.com/logo.png"></div>
-                </div>
-                <button class="btn-submit" onclick="adicionarMarca()">➕ Adicionar Marca</button>
-                <div class="lista-usuarios" id="listaMarcasADM" style="margin-top: 15px;"><h4>Marcas Cadastradas:</h4></div>
-
-                <h3>👥 Gerenciar Staff</h3>
-                <div class="form-group"><label>Nome do usuário para promover a Staff</label><input type="text" id="staffUsuario" placeholder="Digite o nome do usuário"></div>
-                <button class="btn-submit" onclick="adicionarStaff()">➕ Adicionar Staff</button>
-                <div class="lista-usuarios" id="listaStaffADM" style="margin-top: 15px;"><h4>Staff Cadastrados:</h4></div>
-
-                <h3>👑 Gerenciar VIPs</h3>
-                <div class="form-group"><label>Nome do usuário para tornar VIP</label><input type="text" id="vipUsuario" placeholder="Digite o nome do usuário"></div>
-                <button class="btn-submit" style="background: linear-gradient(45deg, #FFD700, #FFA500); color: #333;" onclick="adicionarVip()">👑 Tornar VIP</button>
-                <div class="lista-usuarios" id="listaVipADM" style="margin-top: 15px;"><h4>Usuários VIP:</h4></div>
-
-                <h3>🗑️ Gerenciar Sorteios</h3>
-                <div class="lista-usuarios" id="listaSorteiosADM"></div>
-
-                <h3>👥 Gerenciar Usuários</h3>
-                <div class="lista-usuarios" id="listaUsuariosADM"></div>
-            </div>
-
-            <div id="secaoStaff" style="display: none;">
-                <div class="painel-staff-info">
-                    <h3>🛡️ Painel Staff</h3>
-                    <p>Bem-vindo, Staff! Você tem acesso de visualização e pode enviar mensagens no chat como Staff.</p>
-                </div>
-                
-                <h3>📊 Sorteios (Visualização)</h3>
-                <div class="lista-usuarios" id="listaSorteiosStaff"></div>
-
-                <h3>👥 Participantes e Usuários</h3>
-                <div class="lista-usuarios" id="listaUsuariosStaff"></div>
-            </div>
-
-            <button class="btn-close" onclick="fecharPainelADM()">Fechar Painel</button>
-        </div>
-    </div>
-
+    <button class="btn btn-admin" onclick="abrirLoginADM()">⚙️</button>
+    <div class="modal" id="modalVip"><div class="modal-content"><h2>👑 Torne-se VIP</h2><div id="mensagemVip"></div><div style="text-align: center; margin: 20px 0;"><span style="font-size: 4em;">🌟</span><h3 style="color: #FFD700; margin: 15px 0;">Benefícios VIP</h3><div style="background: linear-gradient(45deg, #FFD700, #FFA500); padding: 20px; border-radius: 15px; color: #333; margin: 20px 0;"><p style="font-size: 1.1em; margin: 10px 0;">✨ 5% de desconto em todas as participações</p><p style="font-size: 1.1em; margin: 10px 0;">🌟 Chat destacado com estrela e cor verde</p><p style="font-size: 1.1em; margin: 10px 0;">👑 Badge VIP exclusivo</p><p style="font-size: 1.1em; margin: 10px 0;">💰 Economia garantida em todos os sorteios</p></div><p style="color: #666; margin: 15px 0;">Valor único: <strong style="color: #FFD700; font-size: 1.5em;">R$ 29,90</strong></p><div class="qrcode-container"><h4 style="margin-bottom: 15px;">📱 Pague com PIX</h4><div class="qrcode-box" id="qrcodeVip"></div><div class="pix-info"><p><strong>Chave PIX (CPF):</strong></p><p class="pix-chave">061.566.411-30</p><button class="btn-copiar" onclick="copiarPix('06156641130', 'mensagemVip')">📋 Copiar Chave PIX</button></div><p style="margin-top: 15px; color: #666; font-size: 0.9em;">Após o pagamento, envie o comprovante no WhatsApp!</p><button class="btn-whatsapp" onclick="enviarComprovanteVip()">📱 Enviar Comprovante</button></div></div><button class="btn-close" onclick="fecharModal('modalVip')">Fechar</button></div></div>
+    <div class="modal" id="modalLogin"><div class="modal-content"><h2>🔐 Login / Cadastro</h2><div id="mensagemLogin"></div><div class="form-group"><label>Nome de usuário</label><input type="text" id="loginUsuario" placeholder="Digite seu usuário"></div><div class="form-group"><label>Senha</label><input type="password" id="loginSenha" placeholder="Digite sua senha"></div><button class="btn-submit" onclick="fazerLogin()">Entrar</button><button class="btn-submit" style="background: #6c757d; margin-top: 10px;" onclick="fazerCadastro()">Criar Nova Conta</button><button class="btn-close" onclick="fecharModal('modalLogin')">Fechar</button></div></div>
+    <div class="modal" id="modalCreditos"><div class="modal-content"><h2>💳 Comprar Créditos</h2><div id="mensagemCreditos"></div><div class="form-group"><label>Seu usuário</label><input type="text" id="creditosUsuario" readonly></div><div class="form-group"><label>Valor desejado (R$)</label><input type="number" id="creditosValor" placeholder="Ex: 50.00" step="0.01" min="1" oninput="atualizarQRCodeCredito()"></div><div class="form-group"><label>Quantidade de créditos</label><input type="text" id="creditosQuantidade" readonly></div><div class="qrcode-container" id="qrcodeContainerCredito" style="display: none;"><h4 style="margin-bottom: 15px;">📱 Pague com PIX</h4><div class="qrcode-box" id="qrcodeCredito"></div><div class="pix-info"><p><strong>Chave PIX (CPF):</strong></p><p class="pix-chave">061.566.411-30</p><p><strong>Valor:</strong> <span id="pixValorCredito" style="color: #28a745; font-size: 1.2em;">R$ 0,00</span></p><button class="btn-copiar" onclick="copiarPix('06156641130', 'mensagemCreditos')">📋 Copiar Chave PIX</button></div><p style="margin-top: 15px; color: #666; font-size: 0.9em;">Após o pagamento, envie o comprovante no WhatsApp!</p><button class="btn-whatsapp" onclick="enviarComprovanteCreditos()">📱 Enviar Comprovante</button></div><button class="btn-close" onclick="fecharModal('modalCreditos')">Fechar</button></div></div>
+    <div class="modal" id="modalParticipantes"><div class="modal-content modal-content-chat"><h2 id="modalParticipantesTitulo">👥 Participantes do Sorteio</h2><div class="chat-container"><div class="participantes-lista" id="participantesLista"></div><div class="chat-mensagens" id="chatMensagens"></div><div class="chat-input-area"><input type="text" class="chat-input" id="chatInput" placeholder="Digite sua mensagem..." onkeypress="if(event.key==='Enter') enviarMensagem()"><button class="chat-btn-enviar" onclick="enviarMensagem()">📤 Enviar</button></div></div><button class="btn-close" onclick="fecharModal('modalParticipantes')">Fechar</button></div></div>
+    <div class="modal" id="modalLoginADM"><div class="modal-content"><h2>⚙️ Acesso Administrativo</h2><div id="mensagemLoginADM"></div><div class="form-group"><label>Usuário</label><input type="text" id="admUsuario" placeholder="Digite seu usuário"></div><div class="form-group"><label>Senha</label><input type="password" id="admSenha" placeholder="Digite sua senha"></div><button class="btn-submit" onclick="loginADM()">Acessar Painel</button><button class="btn-close" onclick="fecharModal('modalLoginADM')">Fechar</button></div></div>
+    <div class="modal" id="modalPainelADM"><div class="modal-content modal-content-large"><h2 id="painelTitulo">🎯 Painel Administrativo</h2><div id="mensagemADM"></div><div id="secaoADMCompleta"><h3>📊 Criar Novo Sorteio</h3><div class="form-row"><div class="form-group"><label>Nome do Sorteio</label><input type="text" id="sorteioNome"></div><div class="form-group"><label>Prêmio</label><input type="text" id="sorteioPremio"></div></div><div class="form-row"><div class="form-group"><label>Valor do Prêmio (R$)</label><input type="number" id="sorteioValorPremio" step="0.01"></div><div class="form-group"><label>Valor da Inscrição (R$)</label><input type="number" id="sorteioValorInscricao" step="0.01"></div></div><div class="form-row"><div class="form-group"><label>Data do Sorteio</label><input type="date" id="sorteioData"></div><div class="form-group"><label>Hora do Sorteio</label><input type="time" id="sorteioHora"></div></div><div class="form-row"><div class="form-group"><label>Máximo de participantes</label><input type="number" id="sorteioMaxParticipantes"></div><div class="form-group"><label>Imagem (URL)</label><input type="url" id="sorteioImagem"></div></div><div class="form-group"><label>Descrição</label><textarea id="sorteioDescricao"></textarea></div><button class="btn-submit" onclick="criarSorteio()">🎉 Criar Sorteio</button><h3>🌟 Gerenciar Marcas</h3><div class="form-row"><div class="form-group"><label>Nome da Marca</label><input type="text" id="marcaNome"></div><div class="form-group"><label>URL da Imagem</label><input type="url" id="marcaImagem"></div></div><button class="btn-submit" onclick="adicionarMarca()">➕ Adicionar Marca</button><div class="lista-usuarios" id="listaMarcasADM"><h4>Marcas Cadastradas:</h4></div><h3>👥 Gerenciar Staff</h3><div class="form-group"><label>Nome do usuário</label><input type="text" id="staffUsuario"></div><button class="btn-submit" onclick="adicionarStaff()">➕ Adicionar Staff</button><div class="lista-usuarios" id="listaStaffADM"><h4>Staff:</h4></div><h3>👑 Gerenciar VIPs</h3><div class="form-group"><label>Nome do usuário</label><input type="text" id="vipUsuario"></div><button class="btn-submit" style="background: linear-gradient(45deg, #FFD700, #FFA500); color: #333;" onclick="adicionarVip()">👑 Tornar VIP</button><div class="lista-usuarios" id="listaVipADM"><h4>VIPs:</h4></div><h3>🗑️ Gerenciar Sorteios</h3><div class="lista-usuarios" id="listaSorteiosADM"></div><h3>👥 Gerenciar Usuários</h3><div class="lista-usuarios" id="listaUsuariosADM"></div></div><div id="secaoStaff" style="display: none;"><div class="painel-staff-info"><h3>🛡️ Painel Staff</h3><p>Bem-vindo, Staff! Acesso de visualização.</p></div><h3>📊 Sorteios</h3><div class="lista-usuarios" id="listaSorteiosStaff"></div><h3>👥 Usuários</h3><div class="lista-usuarios" id="listaUsuariosStaff"></div></div><button class="btn-close" onclick="fecharPainelADM()">Fechar Painel</button></div></div>
     <script>
-        // Dados do sistema
         let usuarios = JSON.parse(localStorage.getItem('usuarios')) || [];
         let sorteios = JSON.parse(localStorage.getItem('sorteios')) || [];
         let marcas = JSON.parse(localStorage.getItem('marcas')) || [];
         let staffs = JSON.parse(localStorage.getItem('staffs')) || [];
         let vips = JSON.parse(localStorage.getItem('vips')) || [];
         let usuarioLogado = JSON.parse(localStorage.getItem('usuarioLogado')) || null;
-        let admLogado = false;
-        let staffLogado = false;
-        let chatAtual = null;
-        let chatInterval = null;
+        let admLogado = false, staffLogado = false, chatAtual = null, chatInterval = null;
         let alertasEnviados = JSON.parse(localStorage.getItem('alertasEnviados')) || {};
+        const ADM_USUARIO = 'ADMJOSE', ADM_SENHA = 'ADMJOSE', WHATSAPP_NUMERO = '5566992248258', PIX_CPF = '06156641130';
+        function isADM(u) { return u === ADM_USUARIO; }
+        function isStaff(u) { return staffs.includes(u); }
+        function isVip(u) { return vips.includes(u); }
 
-        const ADM_USUARIO = 'ADMJOSE';
-        const ADM_SENHA = 'ADMJOSE';
-        const WHATSAPP_NUMERO = '5566992248258';
-        const PIX_CPF = '06156641130';
-
-        function isADM(usuario) { return usuario === ADM_USUARIO; }
-        function isStaff(usuario) { return staffs.includes(usuario); }
-        function isVip(usuario) { return vips.includes(usuario); }
-
-        // Função para gerar QR Code PIX
-        function gerarQRCodePIX(elementId, valor, descricao) {
-            // Limpar QR Code anterior
-            document.getElementById(elementId).innerHTML = '';
+        // FUNÇÃO CORRIGIDA: Sorteio usando o número da sorte real do ganhador
+        function realizarSorteioAutomatico(sorteio) {
+            const participantesComNumeros = Object.entries(sorteio.numerosSorte);
             
-            // Criar payload PIX (formato simples)
-            const payload = gerarPayloadPIX(PIX_CPF, valor, descricao);
-            
-            // Gerar QR Code
-            new QRCode(document.getElementById(elementId), {
-                text: payload,
-                width: 200,
-                height: 200,
-                colorDark: "#000000",
-                colorLight: "#ffffff",
-                correctLevel: QRCode.CorrectLevel.M
-            });
-        }
-
-        function gerarPayloadPIX(chave, valor, descricao) {
-            // Formato simplificado do payload PIX (Copia e Cola)
-            // Em produção, use uma biblioteca completa de geração PIX
-            const payload = `00020126580014br.gov.bcb.pix0136${chave}5204000053039865405${valor.toFixed(2)}5802BR5925${descricao.substring(0, 25)}6009SAO PAULO62070503***6304`;
-            
-            // Nota: Este é um payload simplificado. Para produção, recomenda-se usar
-            // uma biblioteca completa como qrcode-pix ou gerar via API do Banco Central
-            return payload;
-        }
-
-        function copiarPix(chave, mensagemId) {
-            navigator.clipboard.writeText(chave).then(() => {
-                const msgDiv = document.getElementById(mensagemId);
-                msgDiv.innerHTML = '<div class="mensagem mensagem-sucesso">✅ Chave PIX copiada! Cole no seu app do banco.</div>';
-                setTimeout(() => { msgDiv.innerHTML = ''; }, 3000);
-            }).catch(() => {
-                alert('Chave PIX: ' + chave);
-            });
-        }
-
-        function enviarComprovanteVip() {
-            const msg = encodeURIComponent(
-                `🌟 *COMPROVANTE VIP - SORTEIOS BET*\n\n` +
-                `👤 *Usuário:* ${usuarioLogado.usuario}\n` +
-                `💎 *Plano:* VIP\n` +
-                `💰 *Valor:* R$ 29,90\n` +
-                `📱 *PIX:* ${PIX_CPF}\n\n` +
-                `Envie o comprovante de pagamento abaixo:`
-            );
-            window.open(`https://wa.me/${WHATSAPP_NUMERO}?text=${msg}`, '_blank');
-        }
-
-        function enviarComprovanteCreditos() {
-            const valor = parseFloat(document.getElementById('creditosValor').value) || 0;
-            const creditos = Math.floor(valor);
-            const msg = encodeURIComponent(
-                `💰 *COMPROVANTE DE CRÉDITOS - SORTEIOS BET*\n\n` +
-                `👤 *Usuário:* ${usuarioLogado.usuario}\n` +
-                `💵 *Valor:* R$ ${valor.toFixed(2)}\n` +
-                `🎯 *Créditos:* ${creditos}\n` +
-                `📱 *PIX:* ${PIX_CPF}\n\n` +
-                `Envie o comprovante de pagamento abaixo:`
-            );
-            window.open(`https://wa.me/${WHATSAPP_NUMERO}?text=${msg}`, '_blank');
-        }
-
-        function atualizarQRCodeCredito() {
-            const valor = parseFloat(document.getElementById('creditosValor').value) || 0;
-            const qrcodeContainer = document.getElementById('qrcodeContainerCredito');
-            
-            if (valor > 0) {
-                qrcodeContainer.style.display = 'block';
-                document.getElementById('creditosQuantidade').value = Math.floor(valor) + ' créditos';
-                document.getElementById('pixValorCredito').textContent = `R$ ${valor.toFixed(2)}`;
-                
-                setTimeout(() => {
-                    gerarQRCodePIX('qrcodeCredito', valor, `Creditos ${usuarioLogado.usuario}`);
-                }, 100);
+            if (participantesComNumeros.length === 0) {
+                if (sorteio.participantes.length > 0) {
+                    sorteio.vencedor = sorteio.participantes[0];
+                    sorteio.numeroVencedor = sorteio.numerosSorte[sorteio.vencedor] || 0;
+                } else {
+                    sorteio.vencedor = null;
+                    sorteio.numeroVencedor = 0;
+                }
             } else {
-                qrcodeContainer.style.display = 'none';
-                document.getElementById('creditosQuantidade').value = '';
+                // Embaralhar os participantes com seus números da sorte
+                const embaralhado = participantesComNumeros.sort(() => Math.random() - 0.5);
+                // Sortear um índice aleatório
+                const indiceSorteado = Math.floor(Math.random() * embaralhado.length);
+                // Pegar o ganhador e seu número da sorte real
+                const ganhador = embaralhado[indiceSorteado];
+                sorteio.vencedor = ganhador[0]; // Nome do ganhador
+                sorteio.numeroVencedor = ganhador[1]; // NÚMERO DA SORTE REAL DO GANHADOR
             }
+            
+            sorteio.realizado = true;
+            
+            const mensagemSistema = {
+                tipo: 'sistema',
+                texto: `🎉 SORTEIO REALIZADO! O vencedor foi ${sorteio.vencedor || 'Nenhum'} com o número da sorte: ${sorteio.numeroVencedor} 🏆`,
+                hora: new Date().toLocaleTimeString()
+            };
+            sorteio.chat.push(mensagemSistema);
         }
 
+        function gerarQRCodePIX(elementId, valor, descricao) {
+            document.getElementById(elementId).innerHTML = '';
+            const payload = `00020126580014br.gov.bcb.pix0136${PIX_CPF}5204000053039865405${valor.toFixed(2)}5802BR5925${descricao.substring(0,25)}6009SAO PAULO62070503***6304`;
+            new QRCode(document.getElementById(elementId), { text: payload, width: 200, height: 200, colorDark: "#000000", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
+        }
+        function copiarPix(chave, msgId) {
+            navigator.clipboard.writeText(chave).then(() => {
+                document.getElementById(msgId).innerHTML = '<div class="mensagem mensagem-sucesso">✅ Chave PIX copiada!</div>';
+                setTimeout(() => { document.getElementById(msgId).innerHTML = ''; }, 3000);
+            }).catch(() => alert('Chave PIX: ' + chave));
+        }
+        function enviarComprovanteVip() {
+            window.open(`https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent('🌟 *COMPROVANTE VIP*\n👤 ' + usuarioLogado.usuario + '\n💰 R$ 29,90\n📱 PIX: ' + PIX_CPF)}`, '_blank');
+        }
+        function enviarComprovanteCreditos() {
+            const v = parseFloat(document.getElementById('creditosValor').value) || 0;
+            window.open(`https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent('💰 *COMPROVANTE CRÉDITOS*\n👤 ' + usuarioLogado.usuario + '\n💵 R$ ' + v.toFixed(2) + '\n🎯 ' + Math.floor(v) + ' créditos\n📱 PIX: ' + PIX_CPF)}`, '_blank');
+        }
+        function atualizarQRCodeCredito() {
+            const v = parseFloat(document.getElementById('creditosValor').value) || 0;
+            const c = document.getElementById('qrcodeContainerCredito');
+            if (v > 0) { c.style.display = 'block'; document.getElementById('creditosQuantidade').value = Math.floor(v) + ' créditos'; document.getElementById('pixValorCredito').textContent = 'R$ ' + v.toFixed(2); setTimeout(() => gerarQRCodePIX('qrcodeCredito', v, 'Creditos ' + usuarioLogado.usuario), 100); }
+            else { c.style.display = 'none'; document.getElementById('creditosQuantidade').value = ''; }
+        }
         function tocarAlarme() {
             try {
-                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-                const duracao = 2;
-                const sampleRate = audioContext.sampleRate;
-                const buffer = audioContext.createBuffer(1, sampleRate * duracao, sampleRate);
-                const data = buffer.getChannelData(0);
-                for (let i = 0; i < buffer.length; i++) {
-                    const t = i / sampleRate;
-                    const freq1 = 800 + Math.sin(t * 10) * 200;
-                    const freq2 = 1000 + Math.sin(t * 15) * 200;
-                    data[i] = (Math.sin(2 * Math.PI * freq1 * t) * 0.3 + Math.sin(2 * Math.PI * freq2 * t) * 0.3) * Math.min(1, (duracao - t) * 2);
-                }
-                const source = audioContext.createBufferSource();
-                source.buffer = buffer;
-                const gainNode = audioContext.createGain();
-                gainNode.gain.setValueAtTime(0.8, audioContext.currentTime);
-                source.connect(gainNode);
-                gainNode.connect(audioContext.destination);
-                source.start();
-                setTimeout(() => { const s2 = audioContext.createBufferSource(); s2.buffer = buffer; const g2 = audioContext.createGain(); g2.gain.setValueAtTime(0.8, audioContext.currentTime); s2.connect(g2); g2.connect(audioContext.destination); s2.start(); }, 500);
-                setTimeout(() => { const s3 = audioContext.createBufferSource(); s3.buffer = buffer; const g3 = audioContext.createGain(); g3.gain.setValueAtTime(0.8, audioContext.currentTime); s3.connect(g3); g3.connect(audioContext.destination); s3.start(); }, 1000);
-            } catch(e) {
-                if (navigator.vibrate) navigator.vibrate([500, 200, 500, 200, 500]);
-            }
+                const ctx = new (window.AudioContext || window.webkitAudioContext)(), dur = 2, sr = ctx.sampleRate, buf = ctx.createBuffer(1, sr * dur, sr), d = buf.getChannelData(0);
+                for (let i = 0; i < buf.length; i++) { const t = i / sr, f1 = 800 + Math.sin(t * 10) * 200, f2 = 1000 + Math.sin(t * 15) * 200; d[i] = (Math.sin(2 * Math.PI * f1 * t) * 0.3 + Math.sin(2 * Math.PI * f2 * t) * 0.3) * Math.min(1, (dur - t) * 2); }
+                const src = ctx.createBufferSource(); src.buffer = buf; const g = ctx.createGain(); g.gain.setValueAtTime(0.8, ctx.currentTime); src.connect(g); g.connect(ctx.destination); src.start();
+                setTimeout(() => { const s2 = ctx.createBufferSource(); s2.buffer = buf; const g2 = ctx.createGain(); g2.gain.setValueAtTime(0.8, ctx.currentTime); s2.connect(g2); g2.connect(ctx.destination); s2.start(); }, 500);
+                setTimeout(() => { const s3 = ctx.createBufferSource(); s3.buffer = buf; const g3 = ctx.createGain(); g3.gain.setValueAtTime(0.8, ctx.currentTime); s3.connect(g3); g3.connect(ctx.destination); s3.start(); }, 1000);
+            } catch(e) { if (navigator.vibrate) navigator.vibrate([500, 200, 500, 200, 500]); }
         }
-
         function verificarAlertas5Minutos() {
             const agora = new Date();
-            sorteios.forEach(sorteio => {
-                if (!sorteio.realizado && sorteio.participantes.length > 0) {
-                    const dataHoraSorteio = new Date(`${sorteio.dataSorteio}T${sorteio.horaSorteio}:00`);
-                    const diferencaMinutos = (dataHoraSorteio - agora) / (1000 * 60);
-                    if (diferencaMinutos > 4.8 && diferencaMinutos <= 5.2) {
-                        const alertaKey = `alerta_${sorteio.id}_${sorteio.dataSorteio}_${sorteio.horaSorteio}`;
-                        if (!alertasEnviados[alertaKey]) {
-                            alertasEnviados[alertaKey] = true;
-                            localStorage.setItem('alertasEnviados', JSON.stringify(alertasEnviados));
-                            mostrarPopupAlerta(sorteio);
-                        }
+            sorteios.forEach(s => {
+                if (!s.realizado && s.participantes.length > 0) {
+                    const dh = new Date(`${s.dataSorteio}T${s.horaSorteio}:00`), dm = (dh - agora) / (1000 * 60);
+                    if (dm > 4.8 && dm <= 5.2) {
+                        const ak = `alerta_${s.id}_${s.dataSorteio}_${s.horaSorteio}`;
+                        if (!alertasEnviados[ak]) { alertasEnviados[ak] = true; localStorage.setItem('alertasEnviados', JSON.stringify(alertasEnviados)); mostrarPopupAlerta(s); }
                     }
                 }
             });
         }
-
-        function mostrarPopupAlerta(sorteio) {
-            document.getElementById('popupSorteioNome').innerHTML = `🎁 ${sorteio.nome}<br><small>📅 ${formatarData(sorteio.dataSorteio)} às ${sorteio.horaSorteio}</small>`;
-            document.getElementById('popupAlerta').classList.add('mostrar');
-            tocarAlarme();
+        function mostrarPopupAlerta(s) {
+            document.getElementById('popupSorteioNome').innerHTML = `🎁 ${s.nome}<br><small>📅 ${formatarData(s.dataSorteio)} às ${s.horaSorteio}</small>`;
+            document.getElementById('popupAlerta').classList.add('mostrar'); tocarAlarme();
             if (navigator.vibrate) navigator.vibrate([1000, 500, 1000]);
         }
+        function fecharPopupAlerta() { document.getElementById('popupAlerta').classList.remove('mostrar'); }
 
-        function fecharPopupAlerta() {
-            document.getElementById('popupAlerta').classList.remove('mostrar');
-        }
-
-        // Inicializar sorteios de exemplo
         if (sorteios.length === 0) {
-            const dataFutura1 = new Date(); dataFutura1.setDate(dataFutura1.getDate() + 7);
-            const dataFutura2 = new Date(); dataFutura2.setDate(dataFutura2.getDate() + 14);
+            const d1 = new Date(); d1.setDate(d1.getDate() + 7); const d2 = new Date(); d2.setDate(d2.getDate() + 14);
             sorteios = [
-                { id: 1, nome: 'iPhone 15 Pro Max', premio: 'iPhone 15 Pro Max 256GB', valorPremio: 9999.90, valorInscricao: 15.00, maxParticipantes: 1000, participantes: [], numerosSorte: {}, vencedor: null, numeroVencedor: null, imagem: 'https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?w=400&h=300&fit=crop', descricao: 'Sorteio imperdível do iPhone mais avançado da Apple!', data: new Date().toISOString(), dataSorteio: dataFutura1.toISOString().split('T')[0], horaSorteio: '20:00', realizado: false, chat: [] },
-                { id: 2, nome: 'PlayStation 5', premio: 'PlayStation 5 Digital Edition', valorPremio: 4500.00, valorInscricao: 10.00, maxParticipantes: 500, participantes: [], numerosSorte: {}, vencedor: null, numeroVencedor: null, imagem: 'https://images.unsplash.com/photo-1606813907291-d86efa9b94db?w=400&h=300&fit=crop', descricao: 'Concorra a um PS5 e mergulhe na nova geração de games!', data: new Date().toISOString(), dataSorteio: dataFutura2.toISOString().split('T')[0], horaSorteio: '20:00', realizado: false, chat: [] }
+                { id: 1, nome: 'iPhone 15 Pro Max', premio: 'iPhone 15 Pro Max 256GB', valorPremio: 9999.90, valorInscricao: 15.00, maxParticipantes: 1000, participantes: [], numerosSorte: {}, vencedor: null, numeroVencedor: null, imagem: 'https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?w=400&h=300&fit=crop', descricao: 'Sorteio imperdível do iPhone!', data: new Date().toISOString(), dataSorteio: d1.toISOString().split('T')[0], horaSorteio: '20:00', realizado: false, chat: [] },
+                { id: 2, nome: 'PlayStation 5', premio: 'PlayStation 5 Digital', valorPremio: 4500.00, valorInscricao: 10.00, maxParticipantes: 500, participantes: [], numerosSorte: {}, vencedor: null, numeroVencedor: null, imagem: 'https://images.unsplash.com/photo-1606813907291-d86efa9b94db?w=400&h=300&fit=crop', descricao: 'Concorra a um PS5!', data: new Date().toISOString(), dataSorteio: d2.toISOString().split('T')[0], horaSorteio: '20:00', realizado: false, chat: [] }
             ];
             localStorage.setItem('sorteios', JSON.stringify(sorteios));
         }
-
         if (marcas.length === 0) {
-            marcas = [
-                { id: 1, nome: 'Nike', imagem: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=100&h=100&fit=crop' },
-                { id: 2, nome: 'Apple', imagem: 'https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?w=100&h=100&fit=crop' },
-                { id: 3, nome: 'Samsung', imagem: 'https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=100&h=100&fit=crop' }
-            ];
+            marcas = [{ id: 1, nome: 'Nike', imagem: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=100&h=100&fit=crop' }, { id: 2, nome: 'Apple', imagem: 'https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?w=100&h=100&fit=crop' }, { id: 3, nome: 'Samsung', imagem: 'https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=100&h=100&fit=crop' }];
             localStorage.setItem('marcas', JSON.stringify(marcas));
         }
-
-        sorteios.forEach(sorteio => {
-            if (!sorteio.chat) sorteio.chat = [];
-            if (!sorteio.numerosSorte) sorteio.numerosSorte = {};
-            if (!sorteio.vencedor) sorteio.vencedor = null;
-            if (!sorteio.numeroVencedor) sorteio.numeroVencedor = null;
-            if (!sorteio.realizado) sorteio.realizado = false;
-            if (!sorteio.dataSorteio) { const df = new Date(); df.setDate(df.getDate() + 30); sorteio.dataSorteio = df.toISOString().split('T')[0]; }
-            if (!sorteio.horaSorteio) sorteio.horaSorteio = '20:00';
-        });
+        sorteios.forEach(s => { if (!s.chat) s.chat = []; if (!s.numerosSorte) s.numerosSorte = {}; if (!s.vencedor) s.vencedor = null; if (!s.numeroVencedor) s.numeroVencedor = null; if (!s.realizado) s.realizado = false; if (!s.dataSorteio) { const df = new Date(); df.setDate(df.getDate() + 30); s.dataSorteio = df.toISOString().split('T')[0]; } if (!s.horaSorteio) s.horaSorteio = '20:00'; });
         localStorage.setItem('sorteios', JSON.stringify(sorteios));
 
         function carregarMarcasRodape() {
-            const carrossel = document.getElementById('marcasCarrossel');
-            if (marcas.length === 0) {
-                carrossel.innerHTML = '<div class="marca-item"><div class="marca-imagem-container"><span class="marca-imagem-placeholder">🌟</span></div><div class="marca-nome">Seja um parceiro!</div></div>';
-                return;
-            }
-            const marcasDuplicadas = [...marcas, ...marcas];
-            carrossel.innerHTML = marcasDuplicadas.map(marca => `
-                <div class="marca-item">
-                    <div class="marca-imagem-container">
-                        ${marca.imagem ? `<img src="${marca.imagem}" alt="${marca.nome}" onerror="this.parentElement.innerHTML='<span class=\\'marca-imagem-placeholder\\'>🏢</span>'">` : '<span class="marca-imagem-placeholder">🏢</span>'}
-                    </div>
-                    <div class="marca-nome">${marca.nome}</div>
-                </div>
-            `).join('');
+            const c = document.getElementById('marcasCarrossel');
+            if (marcas.length === 0) { c.innerHTML = '<div class="marca-item"><div class="marca-imagem-container"><span class="marca-imagem-placeholder">🌟</span></div><div class="marca-nome">Seja um parceiro!</div></div>'; return; }
+            c.innerHTML = [...marcas, ...marcas].map(m => `<div class="marca-item"><div class="marca-imagem-container">${m.imagem ? `<img src="${m.imagem}" alt="${m.nome}" onerror="this.parentElement.innerHTML='<span class=\\'marca-imagem-placeholder\\'>🏢</span>'">` : '<span class="marca-imagem-placeholder">🏢</span>'}</div><div class="marca-nome">${m.nome}</div></div>`).join('');
         }
-
         function verificarSorteios() {
-            const agora = new Date();
-            let houveAlteracao = false;
-            sorteios.forEach(sorteio => {
-                if (!sorteio.realizado && sorteio.participantes.length > 0) {
-                    const dataHoraSorteio = new Date(`${sorteio.dataSorteio}T${sorteio.horaSorteio}:00`);
-                    if (agora >= dataHoraSorteio) { realizarSorteioAutomatico(sorteio); houveAlteracao = true; }
-                }
-            });
-            if (houveAlteracao) { localStorage.setItem('sorteios', JSON.stringify(sorteios)); carregarSorteios(); }
+            const agora = new Date(); let alt = false;
+            sorteios.forEach(s => { if (!s.realizado && s.participantes.length > 0) { if (agora >= new Date(`${s.dataSorteio}T${s.horaSorteio}:00`)) { realizarSorteioAutomatico(s); alt = true; } } });
+            if (alt) { localStorage.setItem('sorteios', JSON.stringify(sorteios)); carregarSorteios(); }
         }
-
-        function realizarSorteioAutomatico(sorteio) {
-            const numeroVencedor = Math.floor(Math.random() * 1000000) + 1;
-            let vencedor = null, menorDiferenca = Infinity;
-            for (const [p, n] of Object.entries(sorteio.numerosSorte)) {
-                const d = Math.abs(n - numeroVencedor);
-                if (d < menorDiferenca) { menorDiferenca = d; vencedor = p; }
-            }
-            sorteio.numeroVencedor = numeroVencedor; sorteio.vencedor = vencedor; sorteio.realizado = true;
-            sorteio.chat.push({ tipo: 'sistema', texto: `🎉 SORTEIO REALIZADO! Nº: ${numeroVencedor}. Vencedor: ${vencedor || 'Nenhum'} 🏆`, hora: new Date().toLocaleTimeString() });
-        }
-
         function atualizarInterface() {
-            const btnLogin = document.getElementById('btnLogin'), btnSair = document.getElementById('btnSair'), btnCreditos = document.getElementById('btnCreditos');
-            const saldoContainer = document.getElementById('saldoContainer'), saldoValor = document.getElementById('saldoValor');
-            if (usuarioLogado) {
-                btnLogin.style.display = 'none'; btnSair.style.display = 'block'; btnCreditos.style.display = 'block';
-                saldoContainer.style.display = 'flex'; saldoValor.textContent = `${usuarioLogado.creditos} créditos`;
-            } else {
-                btnLogin.style.display = 'block'; btnSair.style.display = 'none'; btnCreditos.style.display = 'none';
-                saldoContainer.style.display = 'none';
-            }
+            const bl = document.getElementById('btnLogin'), bs = document.getElementById('btnSair'), bc = document.getElementById('btnCreditos'), sc = document.getElementById('saldoContainer'), sv = document.getElementById('saldoValor');
+            if (usuarioLogado) { bl.style.display = 'none'; bs.style.display = 'block'; bc.style.display = 'block'; sc.style.display = 'flex'; sv.textContent = usuarioLogado.creditos + ' créditos'; }
+            else { bl.style.display = 'block'; bs.style.display = 'none'; bc.style.display = 'none'; sc.style.display = 'none'; }
         }
-
         function carregarSorteios() {
             verificarSorteios();
             const grid = document.getElementById('sorteiosGrid'); grid.innerHTML = '';
-            sorteios.forEach(sorteio => {
-                const card = document.createElement('div'); card.className = `sorteio-card ${sorteio.realizado ? 'encerrado' : ''}`;
-                let conteudoExtra = '';
-                let classeContador = 'sorteio-contador';
-                
-                if (sorteio.realizado) {
-                    conteudoExtra = `<div class="vencedor-anuncio">🏆 SORTEIO REALIZADO<span class="vencedor-nome">Vencedor: ${sorteio.vencedor || 'Nenhum'}</span><span class="vencedor-numero">Nº: ${sorteio.numeroVencedor}</span></div>`;
-                } else {
-                    const dataSorteio = new Date(`${sorteio.dataSorteio}T${sorteio.horaSorteio}:00`), agora = new Date(), diferenca = dataSorteio - agora;
-                    if (diferenca > 0) {
-                        const dias = Math.floor(diferenca / (1000*60*60*24)), horas = Math.floor((diferenca % (1000*60*60*24)) / (1000*60*60)), minutos = Math.floor((diferenca % (1000*60*60)) / (1000*60));
-                        if (dias === 0 && horas === 0 && minutos <= 5 && minutos > 0) classeContador += ' alerta-5min';
-                        conteudoExtra = `<div class="${classeContador}">⏰ Faltam: ${dias}d ${horas}h ${minutos}min</div>`;
-                    } else { conteudoExtra = `<div class="sorteio-contador" style="background: #dc3545;">🔴 Sorteio em andamento...</div>`; }
-                }
-                let numeroSorteHTML = '';
-                if (usuarioLogado && sorteio.numerosSorte[usuarioLogado.usuario]) {
-                    numeroSorteHTML = `<div class="numero-sorte">🎲 Seu número da sorte:<span class="numero">${sorteio.numerosSorte[usuarioLogado.usuario]}</span></div>`;
-                }
-                const valorComDesconto = isVip(usuarioLogado?.usuario) ? sorteio.valorInscricao * 0.95 : sorteio.valorInscricao;
-                const descontoHTML = isVip(usuarioLogado?.usuario) ? `<div class="desconto-vip">🌟 VIP: 5% OFF - R$ ${valorComDesconto.toFixed(2)}</div>` : '';
-                card.innerHTML = `
-                    <div class="sorteio-imagem">${sorteio.imagem ? `<img src="${sorteio.imagem}" alt="${sorteio.nome}" onerror="this.parentElement.innerHTML='🎁'">` : '🎁'}</div>
-                    <div class="sorteio-info">
-                        <div class="sorteio-titulo">${sorteio.nome}</div><div class="sorteio-premio">🏆 ${sorteio.premio}</div><div class="sorteio-descricao">${sorteio.descricao}</div>
-                        <div class="sorteio-data">📅 Data do Sorteio: <span class="data-hora">${formatarData(sorteio.dataSorteio)} às ${sorteio.horaSorteio}</span></div>
-                        ${conteudoExtra}${numeroSorteHTML}
-                        <div class="sorteio-detalhes"><div class="sorteio-participantes">👥 ${sorteio.participantes.length} / ${sorteio.maxParticipantes}</div><div class="sorteio-valor">R$ ${sorteio.valorInscricao.toFixed(2)}</div></div>
-                        ${descontoHTML}
-                        <button class="btn-participar" onclick="participarSorteio(${sorteio.id})" ${sorteio.realizado ? 'disabled' : ''}>${sorteio.realizado ? '🔒 Sorteio Encerrado' : '🎯 Participar Agora'}</button>
-                        <button class="btn-ver-participantes" onclick="verParticipantes(${sorteio.id})">👥 Ver Participantes e Chat</button>
-                    </div>`; grid.appendChild(card);
+            sorteios.forEach(s => {
+                const card = document.createElement('div'); card.className = `sorteio-card ${s.realizado ? 'encerrado' : ''}`;
+                let extra = '', clCont = 'sorteio-contador';
+                if (s.realizado) extra = `<div class="vencedor-anuncio">🏆 SORTEIO REALIZADO<span class="vencedor-nome">Vencedor: ${s.vencedor || 'Nenhum'}</span><span class="vencedor-numero">Nº da Sorte: ${s.numeroVencedor}</span></div>`;
+                else { const dh = new Date(`${s.dataSorteio}T${s.horaSorteio}:00`), dif = dh - new Date(); if (dif > 0) { const d = Math.floor(dif/86400000), h = Math.floor((dif%86400000)/3600000), m = Math.floor((dif%3600000)/60000); if (d===0&&h===0&&m<=5&&m>0) clCont += ' alerta-5min'; extra = `<div class="${clCont}">⏰ Faltam: ${d}d ${h}h ${m}min</div>`; } else extra = '<div class="sorteio-contador" style="background:#dc3545;">🔴 Em andamento...</div>'; }
+                let nsHTML = '';
+                if (usuarioLogado && s.numerosSorte[usuarioLogado.usuario]) nsHTML = `<div class="numero-sorte">🎲 Seu número da sorte:<span class="numero">${s.numerosSorte[usuarioLogado.usuario]}</span></div>`;
+                const vDesc = isVip(usuarioLogado?.usuario) ? s.valorInscricao * 0.95 : s.valorInscricao;
+                const dHTML = isVip(usuarioLogado?.usuario) ? `<div class="desconto-vip">🌟 VIP: 5% OFF - R$ ${vDesc.toFixed(2)}</div>` : '';
+                card.innerHTML = `<div class="sorteio-imagem">${s.imagem ? `<img src="${s.imagem}" alt="${s.nome}" onerror="this.parentElement.innerHTML='🎁'">` : '🎁'}</div><div class="sorteio-info"><div class="sorteio-titulo">${s.nome}</div><div class="sorteio-premio">🏆 ${s.premio}</div><div class="sorteio-descricao">${s.descricao}</div><div class="sorteio-data">📅 Data: <span class="data-hora">${formatarData(s.dataSorteio)} às ${s.horaSorteio}</span></div>${extra}${nsHTML}<div class="sorteio-detalhes"><div class="sorteio-participantes">👥 ${s.participantes.length} / ${s.maxParticipantes}</div><div class="sorteio-valor">R$ ${s.valorInscricao.toFixed(2)}</div></div>${dHTML}<button class="btn-participar" onclick="participarSorteio(${s.id})" ${s.realizado?'disabled':''}>${s.realizado?'🔒 Encerrado':'🎯 Participar'}</button><button class="btn-ver-participantes" onclick="verParticipantes(${s.id})">👥 Chat</button></div>`; grid.appendChild(card);
             });
         }
-
         function formatarData(d) { const p = d.split('-'); return `${p[2]}/${p[1]}/${p[0]}`; }
-
-        function abrirModalVip() {
-            if (!usuarioLogado) { alert('Faça login primeiro!'); abrirLogin(); return; }
-            document.getElementById('modalVip').style.display = 'block';
-            document.getElementById('mensagemVip').innerHTML = '';
-            // Gerar QR Code para VIP
-            setTimeout(() => {
-                gerarQRCodePIX('qrcodeVip', 29.90, `VIP ${usuarioLogado.usuario}`);
-            }, 300);
-        }
-
+        function abrirModalVip() { if (!usuarioLogado) { alert('Faça login!'); abrirLogin(); return; } document.getElementById('modalVip').style.display = 'block'; document.getElementById('mensagemVip').innerHTML = ''; setTimeout(() => gerarQRCodePIX('qrcodeVip', 29.90, 'VIP ' + usuarioLogado.usuario), 300); }
         function carregarListaADM() {
             if (staffLogado && !admLogado) {
-                document.getElementById('secaoADMCompleta').style.display = 'none';
-                document.getElementById('secaoStaff').style.display = 'block';
+                document.getElementById('secaoADMCompleta').style.display = 'none'; document.getElementById('secaoStaff').style.display = 'block';
                 document.getElementById('painelTitulo').textContent = '🛡️ Painel Staff';
-                
-                document.getElementById('listaSorteiosStaff').innerHTML = '<h4>Sorteios Ativos:</h4>' + 
-                    sorteios.map(s => `<div class="sorteio-admin-item">
-                        <span>🎁 ${s.nome} - ${s.participantes.length} participantes - ${s.realizado?'✅ Realizado':'⏳ Pendente'}</span>
-                        <span style="font-size: 0.8em; color: #666;">📅 ${formatarData(s.dataSorteio)} ${s.horaSorteio}</span>
-                    </div>`).join('');
-
-                document.getElementById('listaUsuariosStaff').innerHTML = '<h4>Usuários Cadastrados:</h4>' + 
-                    usuarios.map(u => `<div class="usuario-item">
-                        <div class="usuario-info">
-                            <strong>${u.usuario}</strong>
-                            ${isADM(u.usuario)?'<span class="adm-badge">👑 ADM</span>':''}
-                            ${isStaff(u.usuario)?'<span class="staff-badge">🛡️ Staff</span>':''}
-                            ${isVip(u.usuario)?'<span class="vip-badge">🌟 VIP</span>':''}
-                            <span class="usuario-creditos">💰 ${u.creditos} créditos</span>
-                        </div>
-                    </div>`).join('');
-
-                document.getElementById('mensagemADM').innerHTML = 
-                    '<div class="mensagem mensagem-info">🛡️ Painel Staff - Modo Visualização. Você pode ver sorteios e usuários.</div>';
-                return;
+                document.getElementById('listaSorteiosStaff').innerHTML = '<h4>Sorteios:</h4>' + sorteios.map(s => `<div class="sorteio-admin-item"><span>🎁 ${s.nome} - ${s.participantes.length} participantes - ${s.realizado?'✅ Realizado':'⏳ Pendente'}</span><span style="font-size:0.8em;color:#666;">📅 ${formatarData(s.dataSorteio)} ${s.horaSorteio}</span></div>`).join('');
+                document.getElementById('listaUsuariosStaff').innerHTML = '<h4>Usuários:</h4>' + usuarios.map(u => `<div class="usuario-item"><div class="usuario-info"><strong>${u.usuario}</strong>${isADM(u.usuario)?'<span class="adm-badge">👑 ADM</span>':''}${isStaff(u.usuario)?'<span class="staff-badge">🛡️ Staff</span>':''}${isVip(u.usuario)?'<span class="vip-badge">🌟 VIP</span>':''}<span class="usuario-creditos">💰 ${u.creditos} créditos</span></div></div>`).join('');
+                document.getElementById('mensagemADM').innerHTML = '<div class="mensagem mensagem-info">🛡️ Painel Staff - Visualização</div>'; return;
             }
-
-            document.getElementById('secaoADMCompleta').style.display = 'block';
-            document.getElementById('secaoStaff').style.display = 'none';
+            document.getElementById('secaoADMCompleta').style.display = 'block'; document.getElementById('secaoStaff').style.display = 'none';
             document.getElementById('painelTitulo').textContent = '🎯 Painel Administrativo';
-            
-            document.getElementById('listaSorteiosADM').innerHTML = '<h4>Sorteios Ativos:</h4>' + sorteios.map(s => `<div class="sorteio-admin-item"><span>🎁 ${s.nome} - ${s.participantes.length} participantes - ${s.realizado?'✅ Realizado':'⏳ Pendente'}</span><span style="font-size: 0.8em; color: #666;">📅 ${formatarData(s.dataSorteio)} ${s.horaSorteio}</span><button class="btn-excluir" onclick="excluirSorteio(${s.id})">🗑️</button></div>`).join('');
-            
+            document.getElementById('listaSorteiosADM').innerHTML = '<h4>Sorteios:</h4>' + sorteios.map(s => `<div class="sorteio-admin-item"><span>🎁 ${s.nome} - ${s.participantes.length} participantes - ${s.realizado?'✅ Realizado':'⏳ Pendente'}</span><button class="btn-excluir" onclick="excluirSorteio(${s.id})">🗑️</button></div>`).join('');
             document.getElementById('listaUsuariosADM').innerHTML = '<h4>Usuários:</h4>' + usuarios.map(u => `<div class="usuario-item"><div class="usuario-info"><strong>${u.usuario}</strong>${isADM(u.usuario)?'<span class="adm-badge">👑 ADM</span>':''}${isStaff(u.usuario)?'<span class="staff-badge">🛡️ Staff</span>':''}${isVip(u.usuario)?'<span class="vip-badge">🌟 VIP</span>':''}<span class="usuario-creditos">💰 ${u.creditos} créditos</span></div><div class="usuario-acoes"><input type="number" class="credito-input" id="credito_${u.usuario}" placeholder="Valor" step="0.01"><button class="btn-credito-add" onclick="adicionarCreditosUser('${u.usuario}')">➕</button><button class="btn-credito-remove" onclick="removerCreditosUser('${u.usuario}')">➖</button><button class="btn-excluir" onclick="excluirUsuario('${u.usuario}')">🗑️</button></div></div>`).join('');
-            
-            document.getElementById('listaStaffADM').innerHTML = '<h4>Staff:</h4>' + (staffs.length ? staffs.map(s => `<div class="sorteio-admin-item"><span>🛡️ ${s}</span><button class="btn-excluir" onclick="removerStaff('${s}')">🗑️</button></div>`).join('') : '<p style="color:#666;">Nenhum staff.</p>');
-            
-            document.getElementById('listaVipADM').innerHTML = '<h4>VIPs:</h4>' + (vips.length ? vips.map(v => `<div class="sorteio-admin-item"><span>🌟 ${v}</span><button class="btn-excluir" onclick="removerVip('${v}')">🗑️</button></div>`).join('') : '<p style="color:#666;">Nenhum VIP.</p>');
-            
+            document.getElementById('listaStaffADM').innerHTML = '<h4>Staff:</h4>' + (staffs.length ? staffs.map(s => `<div class="sorteio-admin-item"><span>🛡️ ${s}</span><button class="btn-excluir" onclick="removerStaff('${s}')">🗑️</button></div>`).join('') : '<p style="color:#666;">Nenhum.</p>');
+            document.getElementById('listaVipADM').innerHTML = '<h4>VIPs:</h4>' + (vips.length ? vips.map(v => `<div class="sorteio-admin-item"><span>🌟 ${v}</span><button class="btn-excluir" onclick="removerVip('${v}')">🗑️</button></div>`).join('') : '<p style="color:#666;">Nenhum.</p>');
             document.getElementById('listaMarcasADM').innerHTML = '<h4>Marcas:</h4>' + marcas.map(m => `<div class="marca-admin-item"><div class="marca-admin-info"><div class="marca-admin-miniatura">${m.imagem?`<img src="${m.imagem}" onerror="this.innerHTML='🏢'">`:'🏢'}</div><strong>${m.nome}</strong></div><button class="btn-excluir" onclick="excluirMarca(${m.id})">🗑️</button></div>`).join('');
-            
             document.getElementById('mensagemADM').innerHTML = '';
         }
-
-        function adicionarStaff() {
-            if (!admLogado) { alert('Apenas o ADM pode gerenciar Staff!'); return; }
-            const u = document.getElementById('staffUsuario').value.trim();
-            if (!u) { document.getElementById('mensagemADM').innerHTML = '<div class="mensagem mensagem-erro">Digite um usuário!</div>'; return; }
-            if (!usuarios.find(x => x.usuario === u)) { document.getElementById('mensagemADM').innerHTML = '<div class="mensagem mensagem-erro">Usuário não encontrado!</div>'; return; }
-            if (staffs.includes(u)) { document.getElementById('mensagemADM').innerHTML = '<div class="mensagem mensagem-erro">Usuário já é Staff!</div>'; return; }
-            staffs.push(u); localStorage.setItem('staffs', JSON.stringify(staffs));
-            document.getElementById('mensagemADM').innerHTML = '<div class="mensagem mensagem-sucesso">Staff adicionado com sucesso! Ele já pode acessar o painel.</div>';
-            document.getElementById('staffUsuario').value = ''; carregarListaADM();
-        }
-
-        function removerStaff(u) { 
-            if (!admLogado) { alert('Apenas o ADM pode remover Staff!'); return; }
-            staffs = staffs.filter(s => s !== u); 
-            localStorage.setItem('staffs', JSON.stringify(staffs)); 
-            carregarListaADM(); 
-        }
-
-        function adicionarVip() {
-            if (!admLogado) { alert('Apenas o ADM pode gerenciar VIPs!'); return; }
-            const u = document.getElementById('vipUsuario').value.trim();
-            if (!u) { document.getElementById('mensagemADM').innerHTML = '<div class="mensagem mensagem-erro">Digite um usuário!</div>'; return; }
-            if (!usuarios.find(x => x.usuario === u)) { document.getElementById('mensagemADM').innerHTML = '<div class="mensagem mensagem-erro">Usuário não encontrado!</div>'; return; }
-            if (vips.includes(u)) { document.getElementById('mensagemADM').innerHTML = '<div class="mensagem mensagem-erro">Usuário já é VIP!</div>'; return; }
-            vips.push(u); localStorage.setItem('vips', JSON.stringify(vips));
-            document.getElementById('mensagemADM').innerHTML = '<div class="mensagem mensagem-sucesso">VIP adicionado!</div>';
-            document.getElementById('vipUsuario').value = ''; carregarListaADM(); carregarSorteios();
-        }
-
-        function removerVip(u) { 
-            if (!admLogado) { alert('Apenas o ADM pode remover VIPs!'); return; }
-            vips = vips.filter(v => v !== u); 
-            localStorage.setItem('vips', JSON.stringify(vips)); 
-            carregarListaADM(); 
-            carregarSorteios(); 
-        }
-
+        function adicionarStaff() { if(!admLogado){alert('Apenas ADM!');return;} const u=document.getElementById('staffUsuario').value.trim(); if(!u){document.getElementById('mensagemADM').innerHTML='<div class="mensagem mensagem-erro">Digite um usuário!</div>';return;} if(!usuarios.find(x=>x.usuario===u)){document.getElementById('mensagemADM').innerHTML='<div class="mensagem mensagem-erro">Usuário não encontrado!</div>';return;} if(staffs.includes(u)){document.getElementById('mensagemADM').innerHTML='<div class="mensagem mensagem-erro">Já é Staff!</div>';return;} staffs.push(u); localStorage.setItem('staffs',JSON.stringify(staffs)); document.getElementById('mensagemADM').innerHTML='<div class="mensagem mensagem-sucesso">Staff adicionado!</div>'; document.getElementById('staffUsuario').value=''; carregarListaADM(); }
+        function removerStaff(u) { if(!admLogado) return; staffs = staffs.filter(s => s !== u); localStorage.setItem('staffs', JSON.stringify(staffs)); carregarListaADM(); }
+        function adicionarVip() { if(!admLogado){alert('Apenas ADM!');return;} const u=document.getElementById('vipUsuario').value.trim(); if(!u){document.getElementById('mensagemADM').innerHTML='<div class="mensagem mensagem-erro">Digite um usuário!</div>';return;} if(!usuarios.find(x=>x.usuario===u)){document.getElementById('mensagemADM').innerHTML='<div class="mensagem mensagem-erro">Usuário não encontrado!</div>';return;} if(vips.includes(u)){document.getElementById('mensagemADM').innerHTML='<div class="mensagem mensagem-erro">Já é VIP!</div>';return;} vips.push(u); localStorage.setItem('vips',JSON.stringify(vips)); document.getElementById('mensagemADM').innerHTML='<div class="mensagem mensagem-sucesso">VIP adicionado!</div>'; document.getElementById('vipUsuario').value=''; carregarListaADM(); carregarSorteios(); }
+        function removerVip(u) { if(!admLogado) return; vips = vips.filter(v => v !== u); localStorage.setItem('vips', JSON.stringify(vips)); carregarListaADM(); carregarSorteios(); }
         function abrirLogin() { if (!usuarioLogado) document.getElementById('modalLogin').style.display = 'block'; }
-        
-        function fecharModal(id) { 
-            document.getElementById(id).style.display = 'none'; 
-            if (id === 'modalParticipantes') { 
-                if (chatInterval) { clearInterval(chatInterval); chatInterval = null; } 
-                chatAtual = null; 
-            } 
-        }
-
-        function fecharPainelADM() {
-            document.getElementById('modalPainelADM').style.display = 'none';
-        }
-
-        function fazerLogin() {
-            const u = document.getElementById('loginUsuario').value, s = document.getElementById('loginSenha').value, m = document.getElementById('mensagemLogin');
-            if (!u || !s) { m.innerHTML = '<div class="mensagem mensagem-erro">Preencha todos os campos!</div>'; return; }
-            const user = usuarios.find(x => x.usuario === u && x.senha === s);
-            if (user) {
-                usuarioLogado = user; localStorage.setItem('usuarioLogado', JSON.stringify(usuarioLogado));
-                m.innerHTML = '<div class="mensagem mensagem-sucesso">Login realizado!</div>';
-                setTimeout(() => { fecharModal('modalLogin'); atualizarInterface(); carregarSorteios(); document.getElementById('loginUsuario').value = ''; document.getElementById('loginSenha').value = ''; m.innerHTML = ''; }, 1000);
-            } else { m.innerHTML = '<div class="mensagem mensagem-erro">Usuário ou senha incorretos!</div>'; }
-        }
-
-        function fazerCadastro() {
-            const u = document.getElementById('loginUsuario').value, s = document.getElementById('loginSenha').value, m = document.getElementById('mensagemLogin');
-            if (!u || !s) { m.innerHTML = '<div class="mensagem mensagem-erro">Preencha todos os campos!</div>'; return; }
-            if (usuarios.find(x => x.usuario === u)) { m.innerHTML = '<div class="mensagem mensagem-erro">Usuário já existe!</div>'; return; }
-            const novo = { usuario: u, senha: s, creditos: 0, dataCadastro: new Date().toISOString() };
-            usuarios.push(novo); localStorage.setItem('usuarios', JSON.stringify(usuarios));
-            usuarioLogado = novo; localStorage.setItem('usuarioLogado', JSON.stringify(usuarioLogado));
-            m.innerHTML = '<div class="mensagem mensagem-sucesso">Conta criada!</div>';
-            setTimeout(() => { fecharModal('modalLogin'); atualizarInterface(); carregarSorteios(); document.getElementById('loginUsuario').value = ''; document.getElementById('loginSenha').value = ''; m.innerHTML = ''; }, 2000);
-        }
-
-        function sair() { 
-            usuarioLogado = null; 
-            localStorage.removeItem('usuarioLogado'); 
-            admLogado = false; 
-            staffLogado = false; 
-            atualizarInterface(); 
-            carregarSorteios(); 
-        }
-
-        function abrirAdicionarCreditos() {
-            if (!usuarioLogado) { alert('Faça login!'); return; }
-            document.getElementById('creditosUsuario').value = usuarioLogado.usuario;
-            document.getElementById('creditosValor').value = '';
-            document.getElementById('creditosQuantidade').value = '';
-            document.getElementById('qrcodeContainerCredito').style.display = 'none';
-            document.getElementById('mensagemCreditos').innerHTML = '';
-            document.getElementById('modalCreditos').style.display = 'block';
-        }
-
-        function abrirLoginADM() {
-            document.getElementById('modalLoginADM').style.display = 'block';
-        }
-
-        function loginADM() {
-            const u = document.getElementById('admUsuario').value.trim();
-            const s = document.getElementById('admSenha').value.trim();
-            const m = document.getElementById('mensagemLoginADM');
-
-            if (!u || !s) {
-                m.innerHTML = '<div class="mensagem mensagem-erro">Preencha todos os campos!</div>';
-                return;
-            }
-
-            if (u === ADM_USUARIO && s === ADM_SENHA) {
-                admLogado = true;
-                staffLogado = false;
-                m.innerHTML = '<div class="mensagem mensagem-sucesso">👑 Acesso ADM autorizado!</div>';
-                setTimeout(() => {
-                    fecharModal('modalLoginADM');
-                    carregarListaADM();
-                    document.getElementById('modalPainelADM').style.display = 'block';
-                    document.getElementById('admUsuario').value = '';
-                    document.getElementById('admSenha').value = '';
-                    m.innerHTML = '';
-                }, 1000);
-                return;
-            }
-
-            const user = usuarios.find(x => x.usuario === u && x.senha === s);
-            if (user && staffs.includes(u)) {
-                admLogado = false;
-                staffLogado = true;
-                usuarioLogado = user;
-                localStorage.setItem('usuarioLogado', JSON.stringify(usuarioLogado));
-                m.innerHTML = '<div class="mensagem mensagem-sucesso">🛡️ Acesso Staff autorizado!</div>';
-                setTimeout(() => {
-                    fecharModal('modalLoginADM');
-                    carregarListaADM();
-                    document.getElementById('modalPainelADM').style.display = 'block';
-                    document.getElementById('admUsuario').value = '';
-                    document.getElementById('admSenha').value = '';
-                    m.innerHTML = '';
-                    atualizarInterface();
-                }, 1000);
-                return;
-            }
-
-            m.innerHTML = '<div class="mensagem mensagem-erro">Credenciais inválidas ou sem permissão de acesso!</div>';
-        }
-
-        function criarSorteio() {
-            if (!admLogado) { alert('Apenas o ADM pode criar sorteios!'); return; }
-            const n = document.getElementById('sorteioNome').value, p = document.getElementById('sorteioPremio').value;
-            const vp = parseFloat(document.getElementById('sorteioValorPremio').value), vi = parseFloat(document.getElementById('sorteioValorInscricao').value);
-            const mp = parseInt(document.getElementById('sorteioMaxParticipantes').value), img = document.getElementById('sorteioImagem').value;
-            const desc = document.getElementById('sorteioDescricao').value, ds = document.getElementById('sorteioData').value, hs = document.getElementById('sorteioHora').value;
-            if (!n||!p||!vp||!vi||!mp||!desc||!ds||!hs) { document.getElementById('mensagemADM').innerHTML = '<div class="mensagem mensagem-erro">Preencha todos os campos!</div>'; return; }
-            sorteios.push({ id: Date.now(), nome: n, premio: p, valorPremio: vp, valorInscricao: vi, maxParticipantes: mp, participantes: [], numerosSorte: {}, vencedor: null, numeroVencedor: null, imagem: img, descricao: desc, data: new Date().toISOString(), dataSorteio: ds, horaSorteio: hs, realizado: false, chat: [] });
-            localStorage.setItem('sorteios', JSON.stringify(sorteios));
-            document.getElementById('mensagemADM').innerHTML = '<div class="mensagem mensagem-sucesso">Sorteio criado!</div>';
-            ['sorteioNome','sorteioPremio','sorteioValorPremio','sorteioValorInscricao','sorteioMaxParticipantes','sorteioImagem','sorteioDescricao','sorteioData','sorteioHora'].forEach(id => document.getElementById(id).value = '');
-            setTimeout(() => { document.getElementById('mensagemADM').innerHTML = ''; carregarSorteios(); carregarListaADM(); }, 1500);
-        }
-
-        function excluirSorteio(id) { 
-            if (!admLogado) { alert('Apenas o ADM pode excluir sorteios!'); return; }
-            if(confirm('Excluir?')){ sorteios = sorteios.filter(s=>s.id!==id); localStorage.setItem('sorteios',JSON.stringify(sorteios)); carregarSorteios(); carregarListaADM(); } 
-        }
-
-        function excluirUsuario(u) { 
-            if (!admLogado) { alert('Apenas o ADM pode excluir usuários!'); return; }
-            if(confirm(`Excluir ${u}?`)){ usuarios = usuarios.filter(x=>x.usuario!==u); localStorage.setItem('usuarios',JSON.stringify(usuarios)); if(usuarioLogado&&usuarioLogado.usuario===u) sair(); carregarListaADM(); } 
-        }
-
-        function adicionarCreditosUser(u) { 
-            if (!admLogado) { alert('Apenas o ADM pode gerenciar créditos!'); return; }
-            const v=parseFloat(document.getElementById(`credito_${u}`).value); if(!v||v<=0){alert('Valor inválido!');return;} const user=usuarios.find(x=>x.usuario===u); if(user){user.creditos+=v; localStorage.setItem('usuarios',JSON.stringify(usuarios)); if(usuarioLogado&&usuarioLogado.usuario===u){usuarioLogado.creditos=user.creditos; localStorage.setItem('usuarioLogado',JSON.stringify(usuarioLogado)); atualizarInterface();} document.getElementById(`credito_${u}`).value=''; carregarListaADM(); } 
-        }
-
-        function removerCreditosUser(u) { 
-            if (!admLogado) { alert('Apenas o ADM pode gerenciar créditos!'); return; }
-            const v=parseFloat(document.getElementById(`credito_${u}`).value); if(!v||v<=0){alert('Valor inválido!');return;} const user=usuarios.find(x=>x.usuario===u); if(user){if(user.creditos<v){alert('Créditos insuficientes!');return;} user.creditos-=v; localStorage.setItem('usuarios',JSON.stringify(usuarios)); if(usuarioLogado&&usuarioLogado.usuario===u){usuarioLogado.creditos=user.creditos; localStorage.setItem('usuarioLogado',JSON.stringify(usuarioLogado)); atualizarInterface();} document.getElementById(`credito_${u}`).value=''; carregarListaADM(); } 
-        }
-
-        function adicionarMarca() { 
-            if (!admLogado) { alert('Apenas o ADM pode gerenciar marcas!'); return; }
-            const n=document.getElementById('marcaNome').value, img=document.getElementById('marcaImagem').value; if(!n){document.getElementById('mensagemADM').innerHTML='<div class="mensagem mensagem-erro">Digite o nome!</div>';return;} marcas.push({id:Date.now(),nome:n,imagem:img}); localStorage.setItem('marcas',JSON.stringify(marcas)); document.getElementById('marcaNome').value=''; document.getElementById('marcaImagem').value=''; carregarMarcasRodape(); carregarListaADM(); 
-        }
-
-        function excluirMarca(id) { 
-            if (!admLogado) { alert('Apenas o ADM pode excluir marcas!'); return; }
-            if(confirm('Excluir?')){marcas=marcas.filter(m=>m.id!==id); localStorage.setItem('marcas',JSON.stringify(marcas)); carregarMarcasRodape(); carregarListaADM();} 
-        }
-
-        function participarSorteio(sorteioId) {
-            if (!usuarioLogado) { alert('Faça login!'); abrirLogin(); return; }
-            const sorteio = sorteios.find(s => s.id === sorteioId);
-            if (!sorteio || sorteio.realizado) { alert('Sorteio indisponível!'); return; }
-            if (sorteio.participantes.includes(usuarioLogado.usuario)) { alert('Já está participando!'); return; }
-            if (sorteio.participantes.length >= sorteio.maxParticipantes) { alert('Lotado!'); return; }
-            const valorFinal = isVip(usuarioLogado.usuario) ? sorteio.valorInscricao * 0.95 : sorteio.valorInscricao;
-            if (usuarioLogado.creditos < valorFinal) { alert(`Créditos insuficientes! Precisa de ${valorFinal.toFixed(2)}`); return; }
-            if (confirm(`Confirmar participação por R$ ${valorFinal.toFixed(2)}?${isVip(usuarioLogado.usuario)?' (5% VIP OFF!)':''}`)) {
-                usuarioLogado.creditos -= valorFinal;
-                sorteio.participantes.push(usuarioLogado.usuario);
-                const num = Math.floor(Math.random() * 1000000) + 1;
-                sorteio.numerosSorte[usuarioLogado.usuario] = num;
-                sorteio.chat.push({ tipo: 'sistema', texto: `${usuarioLogado.usuario} entrou! Nº: ${num} 🎲`, hora: new Date().toLocaleTimeString() });
-                localStorage.setItem('usuarioLogado', JSON.stringify(usuarioLogado));
-                localStorage.setItem('sorteios', JSON.stringify(sorteios));
-                const ui = usuarios.findIndex(u => u.usuario === usuarioLogado.usuario);
-                if (ui !== -1) { usuarios[ui] = usuarioLogado; localStorage.setItem('usuarios', JSON.stringify(usuarios)); }
-                atualizarInterface(); carregarSorteios();
-                alert(`✅ Participação confirmada! Seu número: ${num} 🍀`);
-            }
-        }
-
-        function verParticipantes(sorteioId) {
-            if (!usuarioLogado) { alert('Faça login!'); abrirLogin(); return; }
-            const sorteio = sorteios.find(s => s.id === sorteioId);
-            if (!sorteio) return;
-            chatAtual = sorteioId;
-            document.getElementById('modalParticipantesTitulo').textContent = `👥 ${sorteio.nome} - Chat`;
-            document.getElementById('modalParticipantes').style.display = 'block';
-            carregarParticipantes(sorteio); carregarMensagens(sorteio);
-            if (chatInterval) clearInterval(chatInterval);
-            chatInterval = setInterval(() => {
-                const sa = sorteios.find(s => s.id === sorteioId);
-                if (sa) { carregarParticipantes(sa); carregarMensagens(sa); }
-            }, 2000);
-        }
-
-        function carregarParticipantes(sorteio) {
-            const lista = document.getElementById('participantesLista');
-            if (sorteio.participantes.length === 0) { lista.innerHTML = '<p style="text-align:center;color:#666;">Nenhum participante.</p>'; return; }
-            lista.innerHTML = sorteio.participantes.map(p => {
-                const ini = p.charAt(0).toUpperCase(), num = sorteio.numerosSorte[p];
-                let badges = '';
-                if (isADM(p)) badges += '<span class="adm-badge">👑 ADM</span>';
-                if (isStaff(p)) badges += '<span class="staff-badge">🛡️ Staff</span>';
-                if (isVip(p)) badges += '<span class="vip-badge">🌟 VIP</span>';
-                return `<div class="participante-item"><div class="participante-avatar">${ini}</div><div class="participante-nome">${p} ${badges}</div>${num?`<div class="participante-numero">🎲 ${num}</div>`:''}<div class="participante-status"></div></div>`;
-            }).join('');
-        }
-
-        function carregarMensagens(sorteio) {
-            const cm = document.getElementById('chatMensagens');
-            if (!sorteio.chat || sorteio.chat.length === 0) { cm.innerHTML = '<p style="text-align:center;color:#666;padding:20px;">Nenhuma mensagem.</p>'; return; }
-            cm.innerHTML = sorteio.chat.map(msg => {
-                if (msg.tipo === 'sistema') return `<div class="chat-mensagem chat-mensagem-sistema">${msg.texto}<div class="chat-mensagem-hora">${msg.hora}</div></div>`;
-                
-                let classe = 'chat-mensagem-outra';
-                let icone = '';
-                let badge = '';
-                
-                if (msg.usuario === usuarioLogado.usuario) {
-                    classe = 'chat-mensagem-propria';
-                }
-                if (msg.isADM) {
-                    classe = 'chat-mensagem-adm';
-                    icone = '<span class="coroa-icone">👑</span>';
-                    badge = '<span class="adm-badge">ADM</span>';
-                } else if (msg.isStaff) {
-                    classe = 'chat-mensagem-staff';
-                    icone = '<span class="staff-icone">🛡️</span>';
-                    badge = '<span class="staff-badge">Staff</span>';
-                } else if (msg.isVip) {
-                    classe = 'chat-mensagem-vip';
-                    icone = '<span class="estrela-icone">🌟</span>';
-                    badge = '<span class="vip-badge">VIP</span>';
-                }
-                
-                const nomeUsuario = msg.usuario === usuarioLogado.usuario ? 'Você' : msg.usuario;
-                return `<div class="chat-mensagem ${classe}"><div class="chat-mensagem-nome">${icone} ${nomeUsuario} ${badge}</div>${msg.texto}<div class="chat-mensagem-hora">${msg.hora}</div></div>`;
-            }).join('');
-            cm.scrollTop = cm.scrollHeight;
-        }
-
-        function enviarMensagem() {
-            if (!chatAtual || !usuarioLogado) return;
-            const input = document.getElementById('chatInput'), texto = input.value.trim();
-            if (!texto) return;
-            const sorteio = sorteios.find(s => s.id === chatAtual);
-            if (!sorteio) return;
-            if (!sorteio.participantes.includes(usuarioLogado.usuario) && !isADM(usuarioLogado.usuario) && !isStaff(usuarioLogado.usuario)) {
-                alert('Apenas participantes, ADM ou Staff podem enviar mensagens!'); return;
-            }
-            sorteio.chat.push({
-                tipo: 'usuario', usuario: usuarioLogado.usuario, texto: texto,
-                hora: new Date().toLocaleTimeString(),
-                isADM: isADM(usuarioLogado.usuario),
-                isStaff: isStaff(usuarioLogado.usuario),
-                isVip: isVip(usuarioLogado.usuario)
-            });
-            localStorage.setItem('sorteios', JSON.stringify(sorteios));
-            input.value = ''; carregarMensagens(sorteio);
-        }
-
+        function fecharModal(id) { document.getElementById(id).style.display = 'none'; if (id === 'modalParticipantes') { if (chatInterval) { clearInterval(chatInterval); chatInterval = null; } chatAtual = null; } }
+        function fecharPainelADM() { document.getElementById('modalPainelADM').style.display = 'none'; }
+        function fazerLogin() { const u=document.getElementById('loginUsuario').value, s=document.getElementById('loginSenha').value, m=document.getElementById('mensagemLogin'); if(!u||!s){m.innerHTML='<div class="mensagem mensagem-erro">Preencha todos os campos!</div>';return;} const user=usuarios.find(x=>x.usuario===u&&x.senha===s); if(user){usuarioLogado=user; localStorage.setItem('usuarioLogado',JSON.stringify(usuarioLogado)); m.innerHTML='<div class="mensagem mensagem-sucesso">Login realizado!</div>'; setTimeout(()=>{fecharModal('modalLogin'); atualizarInterface(); carregarSorteios(); document.getElementById('loginUsuario').value=''; document.getElementById('loginSenha').value=''; m.innerHTML='';},1000);} else {m.innerHTML='<div class="mensagem mensagem-erro">Usuário ou senha incorretos!</div>';} }
+        function fazerCadastro() { const u=document.getElementById('loginUsuario').value, s=document.getElementById('loginSenha').value, m=document.getElementById('mensagemLogin'); if(!u||!s){m.innerHTML='<div class="mensagem mensagem-erro">Preencha todos os campos!</div>';return;} if(usuarios.find(x=>x.usuario===u)){m.innerHTML='<div class="mensagem mensagem-erro">Usuário já existe!</div>';return;} const novo={usuario:u,senha:s,creditos:0,dataCadastro:new Date().toISOString()}; usuarios.push(novo); localStorage.setItem('usuarios',JSON.stringify(usuarios)); usuarioLogado=novo; localStorage.setItem('usuarioLogado',JSON.stringify(usuarioLogado)); m.innerHTML='<div class="mensagem mensagem-sucesso">Conta criada!</div>'; setTimeout(()=>{fecharModal('modalLogin'); atualizarInterface(); carregarSorteios(); document.getElementById('loginUsuario').value=''; document.getElementById('loginSenha').value=''; m.innerHTML='';},2000); }
+        function sair() { usuarioLogado = null; localStorage.removeItem('usuarioLogado'); admLogado = false; staffLogado = false; atualizarInterface(); carregarSorteios(); }
+        function abrirAdicionarCreditos() { if(!usuarioLogado){alert('Faça login!');return;} document.getElementById('creditosUsuario').value=usuarioLogado.usuario; document.getElementById('creditosValor').value=''; document.getElementById('creditosQuantidade').value=''; document.getElementById('qrcodeContainerCredito').style.display='none'; document.getElementById('mensagemCreditos').innerHTML=''; document.getElementById('modalCreditos').style.display='block'; }
+        function abrirLoginADM() { document.getElementById('modalLoginADM').style.display = 'block'; }
+        function loginADM() { const u=document.getElementById('admUsuario').value.trim(), s=document.getElementById('admSenha').value.trim(), m=document.getElementById('mensagemLoginADM'); if(!u||!s){m.innerHTML='<div class="mensagem mensagem-erro">Preencha todos os campos!</div>';return;} if(u===ADM_USUARIO&&s===ADM_SENHA){admLogado=true; staffLogado=false; m.innerHTML='<div class="mensagem mensagem-sucesso">👑 Acesso ADM!</div>'; setTimeout(()=>{fecharModal('modalLoginADM'); carregarListaADM(); document.getElementById('modalPainelADM').style.display='block'; document.getElementById('admUsuario').value=''; document.getElementById('admSenha').value=''; m.innerHTML='';},1000); return;} const user=usuarios.find(x=>x.usuario===u&&x.senha===s); if(user&&staffs.includes(u)){admLogado=false; staffLogado=true; usuarioLogado=user; localStorage.setItem('usuarioLogado',JSON.stringify(usuarioLogado)); m.innerHTML='<div class="mensagem mensagem-sucesso">🛡️ Acesso Staff!</div>'; setTimeout(()=>{fecharModal('modalLoginADM'); carregarListaADM(); document.getElementById('modalPainelADM').style.display='block'; document.getElementById('admUsuario').value=''; document.getElementById('admSenha').value=''; m.innerHTML=''; atualizarInterface();},1000); return;} m.innerHTML='<div class="mensagem mensagem-erro">Credenciais inválidas!</div>'; }
+        function criarSorteio() { if(!admLogado){alert('Apenas ADM!');return;} const n=document.getElementById('sorteioNome').value, p=document.getElementById('sorteioPremio').value, vp=parseFloat(document.getElementById('sorteioValorPremio').value), vi=parseFloat(document.getElementById('sorteioValorInscricao').value), mp=parseInt(document.getElementById('sorteioMaxParticipantes').value), img=document.getElementById('sorteioImagem').value, desc=document.getElementById('sorteioDescricao').value, ds=document.getElementById('sorteioData').value, hs=document.getElementById('sorteioHora').value; if(!n||!p||!vp||!vi||!mp||!desc||!ds||!hs){document.getElementById('mensagemADM').innerHTML='<div class="mensagem mensagem-erro">Preencha todos os campos!</div>';return;} sorteios.push({id:Date.now(),nome:n,premio:p,valorPremio:vp,valorInscricao:vi,maxParticipantes:mp,participantes:[],numerosSorte:{},vencedor:null,numeroVencedor:null,imagem:img,descricao:desc,data:new Date().toISOString(),dataSorteio:ds,horaSorteio:hs,realizado:false,chat:[]}); localStorage.setItem('sorteios',JSON.stringify(sorteios)); document.getElementById('mensagemADM').innerHTML='<div class="mensagem mensagem-sucesso">Sorteio criado!</div>'; ['sorteioNome','sorteioPremio','sorteioValorPremio','sorteioValorInscricao','sorteioMaxParticipantes','sorteioImagem','sorteioDescricao','sorteioData','sorteioHora'].forEach(id=>document.getElementById(id).value=''); setTimeout(()=>{document.getElementById('mensagemADM').innerHTML=''; carregarSorteios(); carregarListaADM();},1500); }
+        function excluirSorteio(id) { if(!admLogado) return; if(confirm('Excluir?')){sorteios=sorteios.filter(s=>s.id!==id); localStorage.setItem('sorteios',JSON.stringify(sorteios)); carregarSorteios(); carregarListaADM();} }
+        function excluirUsuario(u) { if(!admLogado) return; if(confirm('Excluir '+u+'?')){usuarios=usuarios.filter(x=>x.usuario!==u); localStorage.setItem('usuarios',JSON.stringify(usuarios)); if(usuarioLogado&&usuarioLogado.usuario===u) sair(); carregarListaADM();} }
+        function adicionarCreditosUser(u) { if(!admLogado) return; const v=parseFloat(document.getElementById('credito_'+u).value); if(!v||v<=0){alert('Valor inválido!');return;} const user=usuarios.find(x=>x.usuario===u); if(user){user.creditos+=v; localStorage.setItem('usuarios',JSON.stringify(usuarios)); if(usuarioLogado&&usuarioLogado.usuario===u){usuarioLogado.creditos=user.creditos; localStorage.setItem('usuarioLogado',JSON.stringify(usuarioLogado)); atualizarInterface();} document.getElementById('credito_'+u).value=''; carregarListaADM();} }
+        function removerCreditosUser(u) { if(!admLogado) return; const v=parseFloat(document.getElementById('credito_'+u).value); if(!v||v<=0){alert('Valor inválido!');return;} const user=usuarios.find(x=>x.usuario===u); if(user){if(user.creditos<v){alert('Créditos insuficientes!');return;} user.creditos-=v; localStorage.setItem('usuarios',JSON.stringify(usuarios)); if(usuarioLogado&&usuarioLogado.usuario===u){usuarioLogado.creditos=user.creditos; localStorage.setItem('usuarioLogado',JSON.stringify(usuarioLogado)); atualizarInterface();} document.getElementById('credito_'+u).value=''; carregarListaADM();} }
+        function adicionarMarca() { if(!admLogado) return; const n=document.getElementById('marcaNome').value, img=document.getElementById('marcaImagem').value; if(!n){document.getElementById('mensagemADM').innerHTML='<div class="mensagem mensagem-erro">Digite o nome!</div>';return;} marcas.push({id:Date.now(),nome:n,imagem:img}); localStorage.setItem('marcas',JSON.stringify(marcas)); document.getElementById('marcaNome').value=''; document.getElementById('marcaImagem').value=''; carregarMarcasRodape(); carregarListaADM(); }
+        function excluirMarca(id) { if(!admLogado) return; if(confirm('Excluir?')){marcas=marcas.filter(m=>m.id!==id); localStorage.setItem('marcas',JSON.stringify(marcas)); carregarMarcasRodape(); carregarListaADM();} }
+        function participarSorteio(sid) { if(!usuarioLogado){alert('Faça login!'); abrirLogin(); return;} const s=sorteios.find(x=>x.id===sid); if(!s||s.realizado){alert('Indisponível!');return;} if(s.participantes.includes(usuarioLogado.usuario)){alert('Já participa!');return;} if(s.participantes.length>=s.maxParticipantes){alert('Lotado!');return;} const vf=isVip(usuarioLogado.usuario)?s.valorInscricao*0.95:s.valorInscricao; if(usuarioLogado.creditos<vf){alert('Créditos insuficientes! Precisa de '+vf.toFixed(2));return;} if(confirm('Confirmar por R$ '+vf.toFixed(2)+'?'+(isVip(usuarioLogado.usuario)?' (5% VIP!)':''))){usuarioLogado.creditos-=vf; s.participantes.push(usuarioLogado.usuario); const num=Math.floor(Math.random()*1000000)+1; s.numerosSorte[usuarioLogado.usuario]=num; s.chat.push({tipo:'sistema',texto:usuarioLogado.usuario+' entrou! Nº: '+num+' 🎲',hora:new Date().toLocaleTimeString()}); localStorage.setItem('usuarioLogado',JSON.stringify(usuarioLogado)); localStorage.setItem('sorteios',JSON.stringify(sorteios)); const ui=usuarios.findIndex(u=>u.usuario===usuarioLogado.usuario); if(ui!==-1){usuarios[ui]=usuarioLogado; localStorage.setItem('usuarios',JSON.stringify(usuarios));} atualizarInterface(); carregarSorteios(); alert('✅ Participação confirmada! Seu número: '+num+' 🍀');} }
+        function verParticipantes(sid) { if(!usuarioLogado){alert('Faça login!'); abrirLogin(); return;} const s=sorteios.find(x=>x.id===sid); if(!s) return; chatAtual=sid; document.getElementById('modalParticipantesTitulo').textContent='👥 '+s.nome+' - Chat'; document.getElementById('modalParticipantes').style.display='block'; carregarParticipantes(s); carregarMensagens(s); if(chatInterval) clearInterval(chatInterval); chatInterval=setInterval(()=>{const sa=sorteios.find(x=>x.id===sid); if(sa){carregarParticipantes(sa); carregarMensagens(sa);}},2000); }
+        function carregarParticipantes(s) { const l=document.getElementById('participantesLista'); if(s.participantes.length===0){l.innerHTML='<p style="text-align:center;color:#666;">Nenhum participante.</p>';return;} l.innerHTML=s.participantes.map(p=>{const ini=p.charAt(0).toUpperCase(),num=s.numerosSorte[p]; let b=''; if(isADM(p)) b+='<span class="adm-badge">👑 ADM</span>'; if(isStaff(p)) b+='<span class="staff-badge">🛡️ Staff</span>'; if(isVip(p)) b+='<span class="vip-badge">🌟 VIP</span>'; return `<div class="participante-item"><div class="participante-avatar">${ini}</div><div class="participante-nome">${p} ${b}</div>${num?`<div class="participante-numero">🎲 ${num}</div>`:''}<div class="participante-status"></div></div>`;}).join(''); }
+        function carregarMensagens(s) { const cm=document.getElementById('chatMensagens'); if(!s.chat||s.chat.length===0){cm.innerHTML='<p style="text-align:center;color:#666;padding:20px;">Nenhuma mensagem.</p>';return;} cm.innerHTML=s.chat.map(msg=>{if(msg.tipo==='sistema') return `<div class="chat-mensagem chat-mensagem-sistema">${msg.texto}<div class="chat-mensagem-hora">${msg.hora}</div></div>`; let cl='chat-mensagem-outra', ic='', bd=''; if(msg.usuario===usuarioLogado.usuario) cl='chat-mensagem-propria'; if(msg.isADM){cl='chat-mensagem-adm'; ic='<span class="coroa-icone">👑</span>'; bd='<span class="adm-badge">ADM</span>';} else if(msg.isStaff){cl='chat-mensagem-staff'; ic='<span class="staff-icone">🛡️</span>'; bd='<span class="staff-badge">Staff</span>';} else if(msg.isVip){cl='chat-mensagem-vip'; ic='<span class="estrela-icone">🌟</span>'; bd='<span class="vip-badge">VIP</span>';} const nu=msg.usuario===usuarioLogado.usuario?'Você':msg.usuario; return `<div class="chat-mensagem ${cl}"><div class="chat-mensagem-nome">${ic} ${nu} ${bd}</div>${msg.texto}<div class="chat-mensagem-hora">${msg.hora}</div></div>`;}).join(''); cm.scrollTop=cm.scrollHeight; }
+        function enviarMensagem() { if(!chatAtual||!usuarioLogado) return; const input=document.getElementById('chatInput'), texto=input.value.trim(); if(!texto) return; const s=sorteios.find(x=>x.id===chatAtual); if(!s) return; if(!s.participantes.includes(usuarioLogado.usuario)&&!isADM(usuarioLogado.usuario)&&!isStaff(usuarioLogado.usuario)){alert('Apenas participantes, ADM ou Staff!');return;} s.chat.push({tipo:'usuario',usuario:usuarioLogado.usuario,texto:texto,hora:new Date().toLocaleTimeString(),isADM:isADM(usuarioLogado.usuario),isStaff:isStaff(usuarioLogado.usuario),isVip:isVip(usuarioLogado.usuario)}); localStorage.setItem('sorteios',JSON.stringify(sorteios)); input.value=''; carregarMensagens(s); }
         window.onclick = function(e) { if (e.target.className === 'modal') { e.target.style.display = 'none'; if (e.target.id === 'modalParticipantes') { if (chatInterval) { clearInterval(chatInterval); chatInterval = null; } chatAtual = null; } } }
-        
-        setInterval(() => {
-            carregarSorteios();
-            verificarAlertas5Minutos();
-        }, 30000);
-        
+        setInterval(() => { carregarSorteios(); verificarAlertas5Minutos(); }, 30000);
         atualizarInterface(); carregarSorteios(); carregarMarcasRodape();
         document.getElementById('sorteioData').setAttribute('min', new Date().toISOString().split('T')[0]);
     </script>
