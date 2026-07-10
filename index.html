@@ -22,6 +22,8 @@
         .btn-login:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(255, 215, 0, 0.5); }
         .btn-creditos { background: linear-gradient(45deg, #28a745, #20c997); color: white; padding: 8px 15px; font-size: 0.9em; box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3); }
         .btn-creditos:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(40, 167, 69, 0.5); }
+        .btn-saque { background: linear-gradient(45deg, #ff6b6b, #ee5a24); color: white; padding: 8px 15px; font-size: 0.9em; box-shadow: 0 5px 15px rgba(238, 90, 36, 0.3); }
+        .btn-saque:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(238, 90, 36, 0.5); }
         .btn-vip { background: linear-gradient(45deg, #FFD700, #FFA500); color: #333; padding: 12px 25px; font-weight: bold; box-shadow: 0 5px 20px rgba(255, 215, 0, 0.5); animation: brilhoVip 2s infinite; display: flex; align-items: center; gap: 8px; }
         @keyframes brilhoVip { 0%, 100% { box-shadow: 0 5px 20px rgba(255, 215, 0, 0.5); } 50% { box-shadow: 0 5px 35px rgba(255, 215, 0, 0.8); } }
         .btn-vip:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(255, 215, 0, 0.7); }
@@ -110,10 +112,16 @@
         .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3); }
         .btn-close { background: #dc3545; color: white; border: none; padding: 10px 20px; border-radius: 25px; cursor: pointer; font-weight: bold; margin-top: 10px; width: 100%; }
         .btn-whatsapp { background: #25D366; color: white; width: 100%; padding: 12px; border: none; border-radius: 30px; font-size: 1em; font-weight: bold; cursor: pointer; margin-top: 10px; text-transform: uppercase; letter-spacing: 1px; transition: all 0.3s; }
+        .btn-saque-submit { background: linear-gradient(45deg, #ff6b6b, #ee5a24); color: white; width: 100%; padding: 12px; border: none; border-radius: 30px; font-size: 1em; font-weight: bold; cursor: pointer; margin-top: 10px; text-transform: uppercase; letter-spacing: 1px; transition: all 0.3s; }
+        .btn-saque-submit:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(238, 90, 36, 0.4); }
         .mensagem { padding: 12px; border-radius: 12px; margin-bottom: 15px; text-align: center; font-weight: bold; font-size: 0.9em; }
         .mensagem-sucesso { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
         .mensagem-erro { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
         .mensagem-info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        .saque-info-box { background: #fff3cd; border: 2px solid #ffc107; border-radius: 15px; padding: 20px; margin: 20px 0; }
+        .saque-info-box h4 { color: #856404; margin-bottom: 10px; }
+        .saque-info-box .valor-final { font-size: 1.5em; color: #28a745; font-weight: bold; }
+        .saque-info-box .taxa { color: #dc3545; font-size: 0.9em; }
         .chat-container { display: flex; flex-direction: column; height: 100%; flex: 1; }
         .participantes-lista { background: #f8f9fa; border-radius: 15px; padding: 15px; margin-bottom: 15px; max-height: 200px; overflow-y: auto; }
         .participante-item { display: flex; align-items: center; padding: 8px; margin-bottom: 5px; background: white; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
@@ -171,6 +179,7 @@
                 <button class="btn btn-vip" id="btnVip" onclick="abrirModalVip()">👑 Quero ser VIP</button>
                 <div class="saldo-container" id="saldoContainer" style="display: none;"><span class="saldo-icon">💰</span><span class="saldo-valor" id="saldoValor">0 créditos</span></div>
                 <button class="btn btn-creditos" id="btnCreditos" style="display: none;" onclick="abrirAdicionarCreditos()">➕ Créditos</button>
+                <button class="btn btn-saque" id="btnSaque" style="display: none;" onclick="abrirModalSaque()">💸 Sacar</button>
                 <button class="btn btn-login" id="btnLogin" onclick="abrirLogin()">👤 Entrar / Cadastrar</button>
                 <button class="btn btn-sair" id="btnSair" style="display: none;" onclick="sair()">Sair</button>
             </div>
@@ -181,13 +190,66 @@
         <div class="footer-marcas-container"><div class="footer-marcas-titulo">🌟 Parceiros e Patrocinadores 🌟</div><div style="overflow: hidden;"><div class="marcas-carrossel" id="marcasCarrossel"></div></div></div>
     </div>
     <button class="btn btn-admin" onclick="abrirLoginADM()">⚙️</button>
+
+    <!-- Modal de Saque -->
+    <div class="modal" id="modalSaque">
+        <div class="modal-content">
+            <h2>💸 Solicitar Saque</h2>
+            <div id="mensagemSaque"></div>
+            <div class="form-group">
+                <label>Seu saldo disponível</label>
+                <input type="text" id="saqueSaldo" readonly style="background: #e9ecef; font-weight: bold; color: #28a745; font-size: 1.2em;">
+            </div>
+            <div class="form-group">
+                <label>Valor que deseja sacar (R$)</label>
+                <input type="number" id="saqueValor" placeholder="Ex: 100.00" step="0.01" min="1" oninput="calcularSaque()">
+            </div>
+            <div class="form-group">
+                <label>Sua chave PIX</label>
+                <input type="text" id="saqueChavePix" placeholder="Ex: CPF, e-mail ou telefone">
+            </div>
+            <div class="form-group">
+                <label>Tipo de chave PIX</label>
+                <select id="saqueTipoChave">
+                    <option value="CPF">CPF</option>
+                    <option value="TELEFONE">Telefone</option>
+                    <option value="EMAIL">E-mail</option>
+                    <option value="ALEATORIA">Chave Aleatória</option>
+                </select>
+            </div>
+            <div class="saque-info-box" id="saqueInfoBox" style="display: none;">
+                <h4>📋 Resumo do Saque:</h4>
+                <p><strong>Valor solicitado:</strong> <span id="saqueValorSolicitado">R$ 0,00</span></p>
+                <p class="taxa"><strong>Taxa da plataforma:</strong> <span id="saqueTaxa">- R$ 0,50</span></p>
+                <p><strong>Valor a receber:</strong> <span class="valor-final" id="saqueValorFinal">R$ 0,00</span></p>
+            </div>
+            <button class="btn-saque-submit" onclick="enviarSaqueWhatsApp()">
+                📱 Solicitar Saque via WhatsApp
+            </button>
+            <button class="btn-close" onclick="fecharModal('modalSaque')">Fechar</button>
+        </div>
+    </div>
+
+    <!-- Modal VIP -->
     <div class="modal" id="modalVip"><div class="modal-content"><h2>👑 Torne-se VIP</h2><div id="mensagemVip"></div><div style="text-align: center; margin: 20px 0;"><span style="font-size: 4em;">🌟</span><h3 style="color: #FFD700; margin: 15px 0;">Benefícios VIP</h3><div style="background: linear-gradient(45deg, #FFD700, #FFA500); padding: 20px; border-radius: 15px; color: #333; margin: 20px 0;"><p style="font-size: 1.1em; margin: 10px 0;">✨ 5% de desconto em todas as participações</p><p style="font-size: 1.1em; margin: 10px 0;">🌟 Chat destacado com estrela e cor verde</p><p style="font-size: 1.1em; margin: 10px 0;">👑 Badge VIP exclusivo</p><p style="font-size: 1.1em; margin: 10px 0;">💰 Economia garantida em todos os sorteios</p></div><p style="color: #666; margin: 15px 0;">Valor único: <strong style="color: #FFD700; font-size: 1.5em;">R$ 29,90</strong></p><div class="qrcode-container"><h4 style="margin-bottom: 15px;">📱 Pague com PIX</h4><div class="qrcode-box" id="qrcodeVip"></div><div class="pix-info"><p><strong>Chave PIX (CPF):</strong></p><p class="pix-chave">061.566.411-30</p><button class="btn-copiar" onclick="copiarPix('06156641130', 'mensagemVip')">📋 Copiar Chave PIX</button></div><p style="margin-top: 15px; color: #666; font-size: 0.9em;">Após o pagamento, envie o comprovante no WhatsApp!</p><button class="btn-whatsapp" onclick="enviarComprovanteVip()">📱 Enviar Comprovante</button></div></div><button class="btn-close" onclick="fecharModal('modalVip')">Fechar</button></div></div>
+    
+    <!-- Modal Login -->
     <div class="modal" id="modalLogin"><div class="modal-content"><h2>🔐 Login / Cadastro</h2><div id="mensagemLogin"></div><div class="form-group"><label>Nome de usuário</label><input type="text" id="loginUsuario" placeholder="Digite seu usuário"></div><div class="form-group"><label>Senha</label><input type="password" id="loginSenha" placeholder="Digite sua senha"></div><button class="btn-submit" onclick="fazerLogin()">Entrar</button><button class="btn-submit" style="background: #6c757d; margin-top: 10px;" onclick="fazerCadastro()">Criar Nova Conta</button><button class="btn-close" onclick="fecharModal('modalLogin')">Fechar</button></div></div>
+    
+    <!-- Modal Créditos -->
     <div class="modal" id="modalCreditos"><div class="modal-content"><h2>💳 Comprar Créditos</h2><div id="mensagemCreditos"></div><div class="form-group"><label>Seu usuário</label><input type="text" id="creditosUsuario" readonly></div><div class="form-group"><label>Valor desejado (R$)</label><input type="number" id="creditosValor" placeholder="Ex: 50.00" step="0.01" min="1" oninput="atualizarQRCodeCredito()"></div><div class="form-group"><label>Quantidade de créditos</label><input type="text" id="creditosQuantidade" readonly></div><div class="qrcode-container" id="qrcodeContainerCredito" style="display: none;"><h4 style="margin-bottom: 15px;">📱 Pague com PIX</h4><div class="qrcode-box" id="qrcodeCredito"></div><div class="pix-info"><p><strong>Chave PIX (CPF):</strong></p><p class="pix-chave">061.566.411-30</p><p><strong>Valor:</strong> <span id="pixValorCredito" style="color: #28a745; font-size: 1.2em;">R$ 0,00</span></p><button class="btn-copiar" onclick="copiarPix('06156641130', 'mensagemCreditos')">📋 Copiar Chave PIX</button></div><p style="margin-top: 15px; color: #666; font-size: 0.9em;">Após o pagamento, envie o comprovante no WhatsApp!</p><button class="btn-whatsapp" onclick="enviarComprovanteCreditos()">📱 Enviar Comprovante</button></div><button class="btn-close" onclick="fecharModal('modalCreditos')">Fechar</button></div></div>
+    
+    <!-- Modal Chat -->
     <div class="modal" id="modalParticipantes"><div class="modal-content modal-content-chat"><h2 id="modalParticipantesTitulo">👥 Participantes do Sorteio</h2><div class="chat-container"><div class="participantes-lista" id="participantesLista"></div><div class="chat-mensagens" id="chatMensagens"></div><div class="chat-input-area"><input type="text" class="chat-input" id="chatInput" placeholder="Digite sua mensagem..." onkeypress="if(event.key==='Enter') enviarMensagem()"><button class="chat-btn-enviar" onclick="enviarMensagem()">📤 Enviar</button></div></div><button class="btn-close" onclick="fecharModal('modalParticipantes')">Fechar</button></div></div>
+    
+    <!-- Modal Login ADM -->
     <div class="modal" id="modalLoginADM"><div class="modal-content"><h2>⚙️ Acesso Administrativo</h2><div id="mensagemLoginADM"></div><div class="form-group"><label>Usuário</label><input type="text" id="admUsuario" placeholder="Digite seu usuário"></div><div class="form-group"><label>Senha</label><input type="password" id="admSenha" placeholder="Digite sua senha"></div><button class="btn-submit" onclick="loginADM()">Acessar Painel</button><button class="btn-close" onclick="fecharModal('modalLoginADM')">Fechar</button></div></div>
+    
+    <!-- Modal Painel ADM -->
     <div class="modal" id="modalPainelADM"><div class="modal-content modal-content-large"><h2 id="painelTitulo">🎯 Painel Administrativo</h2><div id="mensagemADM"></div><div id="secaoADMCompleta"><h3>📊 Criar Novo Sorteio</h3><div class="form-row"><div class="form-group"><label>Nome do Sorteio</label><input type="text" id="sorteioNome"></div><div class="form-group"><label>Prêmio</label><input type="text" id="sorteioPremio"></div></div><div class="form-row"><div class="form-group"><label>Valor do Prêmio (R$)</label><input type="number" id="sorteioValorPremio" step="0.01"></div><div class="form-group"><label>Valor da Inscrição (R$)</label><input type="number" id="sorteioValorInscricao" step="0.01"></div></div><div class="form-row"><div class="form-group"><label>Data do Sorteio</label><input type="date" id="sorteioData"></div><div class="form-group"><label>Hora do Sorteio</label><input type="time" id="sorteioHora"></div></div><div class="form-row"><div class="form-group"><label>Máximo de participantes</label><input type="number" id="sorteioMaxParticipantes"></div><div class="form-group"><label>Imagem (URL)</label><input type="url" id="sorteioImagem"></div></div><div class="form-group"><label>Descrição</label><textarea id="sorteioDescricao"></textarea></div><button class="btn-submit" onclick="criarSorteio()">🎉 Criar Sorteio</button><h3>🌟 Gerenciar Marcas</h3><div class="form-row"><div class="form-group"><label>Nome da Marca</label><input type="text" id="marcaNome"></div><div class="form-group"><label>URL da Imagem</label><input type="url" id="marcaImagem"></div></div><button class="btn-submit" onclick="adicionarMarca()">➕ Adicionar Marca</button><div class="lista-usuarios" id="listaMarcasADM"><h4>Marcas Cadastradas:</h4></div><h3>👥 Gerenciar Staff</h3><div class="form-group"><label>Nome do usuário</label><input type="text" id="staffUsuario"></div><button class="btn-submit" onclick="adicionarStaff()">➕ Adicionar Staff</button><div class="lista-usuarios" id="listaStaffADM"><h4>Staff:</h4></div><h3>👑 Gerenciar VIPs</h3><div class="form-group"><label>Nome do usuário</label><input type="text" id="vipUsuario"></div><button class="btn-submit" style="background: linear-gradient(45deg, #FFD700, #FFA500); color: #333;" onclick="adicionarVip()">👑 Tornar VIP</button><div class="lista-usuarios" id="listaVipADM"><h4>VIPs:</h4></div><h3>🗑️ Gerenciar Sorteios</h3><div class="lista-usuarios" id="listaSorteiosADM"></div><h3>👥 Gerenciar Usuários</h3><div class="lista-usuarios" id="listaUsuariosADM"></div></div><div id="secaoStaff" style="display: none;"><div class="painel-staff-info"><h3>🛡️ Painel Staff</h3><p>Bem-vindo, Staff! Acesso de visualização.</p></div><h3>📊 Sorteios</h3><div class="lista-usuarios" id="listaSorteiosStaff"></div><h3>👥 Usuários</h3><div class="lista-usuarios" id="listaUsuariosStaff"></div></div><button class="btn-close" onclick="fecharPainelADM()">Fechar Painel</button></div></div>
+
     <script>
+        // Dados do sistema
         let usuarios = JSON.parse(localStorage.getItem('usuarios')) || [];
         let sorteios = JSON.parse(localStorage.getItem('sorteios')) || [];
         let marcas = JSON.parse(localStorage.getItem('marcas')) || [];
@@ -196,42 +258,114 @@
         let usuarioLogado = JSON.parse(localStorage.getItem('usuarioLogado')) || null;
         let admLogado = false, staffLogado = false, chatAtual = null, chatInterval = null;
         let alertasEnviados = JSON.parse(localStorage.getItem('alertasEnviados')) || {};
-        const ADM_USUARIO = 'ADMJOSE', ADM_SENHA = 'ADMJOSE', WHATSAPP_NUMERO = '5566992248258', PIX_CPF = '06156641130';
+        
+        const ADM_USUARIO = 'ADMJOSE', ADM_SENHA = 'ADMJOSE';
+        const WHATSAPP_NUMERO = '5566992248258';
+        const PIX_CPF = '06156641130';
+        const TAXA_SAQUE = 0.50;
+
         function isADM(u) { return u === ADM_USUARIO; }
         function isStaff(u) { return staffs.includes(u); }
         function isVip(u) { return vips.includes(u); }
 
-        // FUNÇÃO CORRIGIDA: Sorteio usando o número da sorte real do ganhador
+        // Função de saque
+        function abrirModalSaque() {
+            if (!usuarioLogado) { alert('Faça login primeiro!'); abrirLogin(); return; }
+            document.getElementById('saqueSaldo').value = 'R$ ' + usuarioLogado.creditos.toFixed(2);
+            document.getElementById('saqueValor').value = '';
+            document.getElementById('saqueChavePix').value = '';
+            document.getElementById('saqueInfoBox').style.display = 'none';
+            document.getElementById('mensagemSaque').innerHTML = '';
+            document.getElementById('modalSaque').style.display = 'block';
+        }
+
+        function calcularSaque() {
+            const valor = parseFloat(document.getElementById('saqueValor').value) || 0;
+            const infoBox = document.getElementById('saqueInfoBox');
+            
+            if (valor > 0) {
+                infoBox.style.display = 'block';
+                const valorFinal = valor - TAXA_SAQUE;
+                document.getElementById('saqueValorSolicitado').textContent = 'R$ ' + valor.toFixed(2);
+                document.getElementById('saqueTaxa').textContent = '- R$ ' + TAXA_SAQUE.toFixed(2);
+                document.getElementById('saqueValorFinal').textContent = 'R$ ' + Math.max(0, valorFinal).toFixed(2);
+                
+                if (valorFinal < 0) {
+                    document.getElementById('saqueValorFinal').style.color = '#dc3545';
+                } else {
+                    document.getElementById('saqueValorFinal').style.color = '#28a745';
+                }
+            } else {
+                infoBox.style.display = 'none';
+            }
+        }
+
+        function enviarSaqueWhatsApp() {
+            const valor = parseFloat(document.getElementById('saqueValor').value) || 0;
+            const chavePix = document.getElementById('saqueChavePix').value.trim();
+            const tipoChave = document.getElementById('saqueTipoChave').value;
+            const msgDiv = document.getElementById('mensagemSaque');
+
+            if (!valor || valor <= 0) {
+                msgDiv.innerHTML = '<div class="mensagem mensagem-erro">Digite um valor válido para saque!</div>';
+                return;
+            }
+
+            if (!chavePix) {
+                msgDiv.innerHTML = '<div class="mensagem mensagem-erro">Digite sua chave PIX!</div>';
+                return;
+            }
+
+            if (valor > usuarioLogado.creditos) {
+                msgDiv.innerHTML = '<div class="mensagem mensagem-erro">Saldo insuficiente! Seu saldo é R$ ' + usuarioLogado.creditos.toFixed(2) + '</div>';
+                return;
+            }
+
+            const valorFinal = valor - TAXA_SAQUE;
+            if (valorFinal <= 0) {
+                msgDiv.innerHTML = '<div class="mensagem mensagem-erro">O valor mínimo para saque é R$ ' + (TAXA_SAQUE + 0.01).toFixed(2) + '</div>';
+                return;
+            }
+
+            // Formatar mensagem para WhatsApp
+            const mensagem = encodeURIComponent(
+                `💸 *SOLICITAÇÃO DE SAQUE - SORTEIOS BET*\n\n` +
+                `👤 *Usuário:* ${usuarioLogado.usuario}\n` +
+                `💰 *Valor solicitado:* R$ ${valor.toFixed(2)}\n` +
+                `🧾 *Taxa da plataforma:* - R$ ${TAXA_SAQUE.toFixed(2)}\n` +
+                `💵 *Valor a receber:* R$ ${valorFinal.toFixed(2)}\n\n` +
+                `📱 *Chave PIX (${tipoChave}):* ${chavePix}\n\n` +
+                `✅ *Aguardando processamento do saque.*`
+            );
+
+            const urlWhatsApp = `https://wa.me/${WHATSAPP_NUMERO}?text=${mensagem}`;
+            
+            msgDiv.innerHTML = '<div class="mensagem mensagem-sucesso">Redirecionando para o WhatsApp...</div>';
+            
+            setTimeout(() => {
+                window.open(urlWhatsApp, '_blank');
+                fecharModal('modalSaque');
+                msgDiv.innerHTML = '';
+            }, 1500);
+        }
+
+        // Função de sorteio com número real do ganhador
         function realizarSorteioAutomatico(sorteio) {
             const participantesComNumeros = Object.entries(sorteio.numerosSorte);
-            
             if (participantesComNumeros.length === 0) {
                 if (sorteio.participantes.length > 0) {
                     sorteio.vencedor = sorteio.participantes[0];
                     sorteio.numeroVencedor = sorteio.numerosSorte[sorteio.vencedor] || 0;
-                } else {
-                    sorteio.vencedor = null;
-                    sorteio.numeroVencedor = 0;
-                }
+                } else { sorteio.vencedor = null; sorteio.numeroVencedor = 0; }
             } else {
-                // Embaralhar os participantes com seus números da sorte
                 const embaralhado = participantesComNumeros.sort(() => Math.random() - 0.5);
-                // Sortear um índice aleatório
                 const indiceSorteado = Math.floor(Math.random() * embaralhado.length);
-                // Pegar o ganhador e seu número da sorte real
                 const ganhador = embaralhado[indiceSorteado];
-                sorteio.vencedor = ganhador[0]; // Nome do ganhador
-                sorteio.numeroVencedor = ganhador[1]; // NÚMERO DA SORTE REAL DO GANHADOR
+                sorteio.vencedor = ganhador[0];
+                sorteio.numeroVencedor = ganhador[1];
             }
-            
             sorteio.realizado = true;
-            
-            const mensagemSistema = {
-                tipo: 'sistema',
-                texto: `🎉 SORTEIO REALIZADO! O vencedor foi ${sorteio.vencedor || 'Nenhum'} com o número da sorte: ${sorteio.numeroVencedor} 🏆`,
-                hora: new Date().toLocaleTimeString()
-            };
-            sorteio.chat.push(mensagemSistema);
+            sorteio.chat.push({ tipo: 'sistema', texto: `🎉 SORTEIO REALIZADO! Vencedor: ${sorteio.vencedor || 'Nenhum'} com o nº: ${sorteio.numeroVencedor} 🏆`, hora: new Date().toLocaleTimeString() });
         }
 
         function gerarQRCodePIX(elementId, valor, descricao) {
@@ -239,25 +373,30 @@
             const payload = `00020126580014br.gov.bcb.pix0136${PIX_CPF}5204000053039865405${valor.toFixed(2)}5802BR5925${descricao.substring(0,25)}6009SAO PAULO62070503***6304`;
             new QRCode(document.getElementById(elementId), { text: payload, width: 200, height: 200, colorDark: "#000000", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
         }
+
         function copiarPix(chave, msgId) {
             navigator.clipboard.writeText(chave).then(() => {
                 document.getElementById(msgId).innerHTML = '<div class="mensagem mensagem-sucesso">✅ Chave PIX copiada!</div>';
                 setTimeout(() => { document.getElementById(msgId).innerHTML = ''; }, 3000);
             }).catch(() => alert('Chave PIX: ' + chave));
         }
+
         function enviarComprovanteVip() {
             window.open(`https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent('🌟 *COMPROVANTE VIP*\n👤 ' + usuarioLogado.usuario + '\n💰 R$ 29,90\n📱 PIX: ' + PIX_CPF)}`, '_blank');
         }
+
         function enviarComprovanteCreditos() {
             const v = parseFloat(document.getElementById('creditosValor').value) || 0;
             window.open(`https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent('💰 *COMPROVANTE CRÉDITOS*\n👤 ' + usuarioLogado.usuario + '\n💵 R$ ' + v.toFixed(2) + '\n🎯 ' + Math.floor(v) + ' créditos\n📱 PIX: ' + PIX_CPF)}`, '_blank');
         }
+
         function atualizarQRCodeCredito() {
             const v = parseFloat(document.getElementById('creditosValor').value) || 0;
             const c = document.getElementById('qrcodeContainerCredito');
             if (v > 0) { c.style.display = 'block'; document.getElementById('creditosQuantidade').value = Math.floor(v) + ' créditos'; document.getElementById('pixValorCredito').textContent = 'R$ ' + v.toFixed(2); setTimeout(() => gerarQRCodePIX('qrcodeCredito', v, 'Creditos ' + usuarioLogado.usuario), 100); }
             else { c.style.display = 'none'; document.getElementById('creditosQuantidade').value = ''; }
         }
+
         function tocarAlarme() {
             try {
                 const ctx = new (window.AudioContext || window.webkitAudioContext)(), dur = 2, sr = ctx.sampleRate, buf = ctx.createBuffer(1, sr * dur, sr), d = buf.getChannelData(0);
@@ -267,6 +406,7 @@
                 setTimeout(() => { const s3 = ctx.createBufferSource(); s3.buffer = buf; const g3 = ctx.createGain(); g3.gain.setValueAtTime(0.8, ctx.currentTime); s3.connect(g3); g3.connect(ctx.destination); s3.start(); }, 1000);
             } catch(e) { if (navigator.vibrate) navigator.vibrate([500, 200, 500, 200, 500]); }
         }
+
         function verificarAlertas5Minutos() {
             const agora = new Date();
             sorteios.forEach(s => {
@@ -279,13 +419,16 @@
                 }
             });
         }
+
         function mostrarPopupAlerta(s) {
             document.getElementById('popupSorteioNome').innerHTML = `🎁 ${s.nome}<br><small>📅 ${formatarData(s.dataSorteio)} às ${s.horaSorteio}</small>`;
             document.getElementById('popupAlerta').classList.add('mostrar'); tocarAlarme();
             if (navigator.vibrate) navigator.vibrate([1000, 500, 1000]);
         }
+
         function fecharPopupAlerta() { document.getElementById('popupAlerta').classList.remove('mostrar'); }
 
+        // Inicializar dados
         if (sorteios.length === 0) {
             const d1 = new Date(); d1.setDate(d1.getDate() + 7); const d2 = new Date(); d2.setDate(d2.getDate() + 14);
             sorteios = [
@@ -294,10 +437,12 @@
             ];
             localStorage.setItem('sorteios', JSON.stringify(sorteios));
         }
+
         if (marcas.length === 0) {
             marcas = [{ id: 1, nome: 'Nike', imagem: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=100&h=100&fit=crop' }, { id: 2, nome: 'Apple', imagem: 'https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?w=100&h=100&fit=crop' }, { id: 3, nome: 'Samsung', imagem: 'https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=100&h=100&fit=crop' }];
             localStorage.setItem('marcas', JSON.stringify(marcas));
         }
+
         sorteios.forEach(s => { if (!s.chat) s.chat = []; if (!s.numerosSorte) s.numerosSorte = {}; if (!s.vencedor) s.vencedor = null; if (!s.numeroVencedor) s.numeroVencedor = null; if (!s.realizado) s.realizado = false; if (!s.dataSorteio) { const df = new Date(); df.setDate(df.getDate() + 30); s.dataSorteio = df.toISOString().split('T')[0]; } if (!s.horaSorteio) s.horaSorteio = '20:00'; });
         localStorage.setItem('sorteios', JSON.stringify(sorteios));
 
@@ -306,16 +451,19 @@
             if (marcas.length === 0) { c.innerHTML = '<div class="marca-item"><div class="marca-imagem-container"><span class="marca-imagem-placeholder">🌟</span></div><div class="marca-nome">Seja um parceiro!</div></div>'; return; }
             c.innerHTML = [...marcas, ...marcas].map(m => `<div class="marca-item"><div class="marca-imagem-container">${m.imagem ? `<img src="${m.imagem}" alt="${m.nome}" onerror="this.parentElement.innerHTML='<span class=\\'marca-imagem-placeholder\\'>🏢</span>'">` : '<span class="marca-imagem-placeholder">🏢</span>'}</div><div class="marca-nome">${m.nome}</div></div>`).join('');
         }
+
         function verificarSorteios() {
             const agora = new Date(); let alt = false;
             sorteios.forEach(s => { if (!s.realizado && s.participantes.length > 0) { if (agora >= new Date(`${s.dataSorteio}T${s.horaSorteio}:00`)) { realizarSorteioAutomatico(s); alt = true; } } });
             if (alt) { localStorage.setItem('sorteios', JSON.stringify(sorteios)); carregarSorteios(); }
         }
+
         function atualizarInterface() {
-            const bl = document.getElementById('btnLogin'), bs = document.getElementById('btnSair'), bc = document.getElementById('btnCreditos'), sc = document.getElementById('saldoContainer'), sv = document.getElementById('saldoValor');
-            if (usuarioLogado) { bl.style.display = 'none'; bs.style.display = 'block'; bc.style.display = 'block'; sc.style.display = 'flex'; sv.textContent = usuarioLogado.creditos + ' créditos'; }
-            else { bl.style.display = 'block'; bs.style.display = 'none'; bc.style.display = 'none'; sc.style.display = 'none'; }
+            const bl = document.getElementById('btnLogin'), bs = document.getElementById('btnSair'), bc = document.getElementById('btnCreditos'), bsaque = document.getElementById('btnSaque'), sc = document.getElementById('saldoContainer'), sv = document.getElementById('saldoValor');
+            if (usuarioLogado) { bl.style.display = 'none'; bs.style.display = 'block'; bc.style.display = 'block'; bsaque.style.display = 'block'; sc.style.display = 'flex'; sv.textContent = usuarioLogado.creditos + ' créditos'; }
+            else { bl.style.display = 'block'; bs.style.display = 'none'; bc.style.display = 'none'; bsaque.style.display = 'none'; sc.style.display = 'none'; }
         }
+
         function carregarSorteios() {
             verificarSorteios();
             const grid = document.getElementById('sorteiosGrid'); grid.innerHTML = '';
@@ -331,13 +479,15 @@
                 card.innerHTML = `<div class="sorteio-imagem">${s.imagem ? `<img src="${s.imagem}" alt="${s.nome}" onerror="this.parentElement.innerHTML='🎁'">` : '🎁'}</div><div class="sorteio-info"><div class="sorteio-titulo">${s.nome}</div><div class="sorteio-premio">🏆 ${s.premio}</div><div class="sorteio-descricao">${s.descricao}</div><div class="sorteio-data">📅 Data: <span class="data-hora">${formatarData(s.dataSorteio)} às ${s.horaSorteio}</span></div>${extra}${nsHTML}<div class="sorteio-detalhes"><div class="sorteio-participantes">👥 ${s.participantes.length} / ${s.maxParticipantes}</div><div class="sorteio-valor">R$ ${s.valorInscricao.toFixed(2)}</div></div>${dHTML}<button class="btn-participar" onclick="participarSorteio(${s.id})" ${s.realizado?'disabled':''}>${s.realizado?'🔒 Encerrado':'🎯 Participar'}</button><button class="btn-ver-participantes" onclick="verParticipantes(${s.id})">👥 Chat</button></div>`; grid.appendChild(card);
             });
         }
+
         function formatarData(d) { const p = d.split('-'); return `${p[2]}/${p[1]}/${p[0]}`; }
         function abrirModalVip() { if (!usuarioLogado) { alert('Faça login!'); abrirLogin(); return; } document.getElementById('modalVip').style.display = 'block'; document.getElementById('mensagemVip').innerHTML = ''; setTimeout(() => gerarQRCodePIX('qrcodeVip', 29.90, 'VIP ' + usuarioLogado.usuario), 300); }
+        
         function carregarListaADM() {
             if (staffLogado && !admLogado) {
                 document.getElementById('secaoADMCompleta').style.display = 'none'; document.getElementById('secaoStaff').style.display = 'block';
                 document.getElementById('painelTitulo').textContent = '🛡️ Painel Staff';
-                document.getElementById('listaSorteiosStaff').innerHTML = '<h4>Sorteios:</h4>' + sorteios.map(s => `<div class="sorteio-admin-item"><span>🎁 ${s.nome} - ${s.participantes.length} participantes - ${s.realizado?'✅ Realizado':'⏳ Pendente'}</span><span style="font-size:0.8em;color:#666;">📅 ${formatarData(s.dataSorteio)} ${s.horaSorteio}</span></div>`).join('');
+                document.getElementById('listaSorteiosStaff').innerHTML = '<h4>Sorteios:</h4>' + sorteios.map(s => `<div class="sorteio-admin-item"><span>🎁 ${s.nome} - ${s.participantes.length} participantes - ${s.realizado?'✅ Realizado':'⏳ Pendente'}</span></div>`).join('');
                 document.getElementById('listaUsuariosStaff').innerHTML = '<h4>Usuários:</h4>' + usuarios.map(u => `<div class="usuario-item"><div class="usuario-info"><strong>${u.usuario}</strong>${isADM(u.usuario)?'<span class="adm-badge">👑 ADM</span>':''}${isStaff(u.usuario)?'<span class="staff-badge">🛡️ Staff</span>':''}${isVip(u.usuario)?'<span class="vip-badge">🌟 VIP</span>':''}<span class="usuario-creditos">💰 ${u.creditos} créditos</span></div></div>`).join('');
                 document.getElementById('mensagemADM').innerHTML = '<div class="mensagem mensagem-info">🛡️ Painel Staff - Visualização</div>'; return;
             }
@@ -350,6 +500,7 @@
             document.getElementById('listaMarcasADM').innerHTML = '<h4>Marcas:</h4>' + marcas.map(m => `<div class="marca-admin-item"><div class="marca-admin-info"><div class="marca-admin-miniatura">${m.imagem?`<img src="${m.imagem}" onerror="this.innerHTML='🏢'">`:'🏢'}</div><strong>${m.nome}</strong></div><button class="btn-excluir" onclick="excluirMarca(${m.id})">🗑️</button></div>`).join('');
             document.getElementById('mensagemADM').innerHTML = '';
         }
+
         function adicionarStaff() { if(!admLogado){alert('Apenas ADM!');return;} const u=document.getElementById('staffUsuario').value.trim(); if(!u){document.getElementById('mensagemADM').innerHTML='<div class="mensagem mensagem-erro">Digite um usuário!</div>';return;} if(!usuarios.find(x=>x.usuario===u)){document.getElementById('mensagemADM').innerHTML='<div class="mensagem mensagem-erro">Usuário não encontrado!</div>';return;} if(staffs.includes(u)){document.getElementById('mensagemADM').innerHTML='<div class="mensagem mensagem-erro">Já é Staff!</div>';return;} staffs.push(u); localStorage.setItem('staffs',JSON.stringify(staffs)); document.getElementById('mensagemADM').innerHTML='<div class="mensagem mensagem-sucesso">Staff adicionado!</div>'; document.getElementById('staffUsuario').value=''; carregarListaADM(); }
         function removerStaff(u) { if(!admLogado) return; staffs = staffs.filter(s => s !== u); localStorage.setItem('staffs', JSON.stringify(staffs)); carregarListaADM(); }
         function adicionarVip() { if(!admLogado){alert('Apenas ADM!');return;} const u=document.getElementById('vipUsuario').value.trim(); if(!u){document.getElementById('mensagemADM').innerHTML='<div class="mensagem mensagem-erro">Digite um usuário!</div>';return;} if(!usuarios.find(x=>x.usuario===u)){document.getElementById('mensagemADM').innerHTML='<div class="mensagem mensagem-erro">Usuário não encontrado!</div>';return;} if(vips.includes(u)){document.getElementById('mensagemADM').innerHTML='<div class="mensagem mensagem-erro">Já é VIP!</div>';return;} vips.push(u); localStorage.setItem('vips',JSON.stringify(vips)); document.getElementById('mensagemADM').innerHTML='<div class="mensagem mensagem-sucesso">VIP adicionado!</div>'; document.getElementById('vipUsuario').value=''; carregarListaADM(); carregarSorteios(); }
