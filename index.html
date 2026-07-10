@@ -1,0 +1,1956 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sorteios Bet - Sistema de Sorteios</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            position: relative;
+        }
+
+        .background-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(255,255,255,0.1) 1px, transparent 1px),
+                radial-gradient(circle at 80% 50%, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 25px 30px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 2.2em;
+            font-weight: bold;
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .user-area {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .saldo-container {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 12px 25px;
+            border-radius: 30px;
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .saldo-icon {
+            font-size: 1.5em;
+            margin-right: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .saldo-valor {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #FFD700;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            border: none;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+
+        .btn-login {
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            color: #333;
+            box-shadow: 0 5px 20px rgba(255, 215, 0, 0.3);
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 215, 0, 0.5);
+        }
+
+        .btn-creditos {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+            padding: 8px 15px;
+            font-size: 0.9em;
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+        }
+
+        .btn-creditos:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(40, 167, 69, 0.5);
+        }
+
+        .btn-admin {
+            background: transparent;
+            color: rgba(255, 255, 255, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 5px 12px;
+            font-size: 0.7em;
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            opacity: 0.3;
+            z-index: 100;
+        }
+
+        .btn-admin:hover {
+            opacity: 1;
+            color: white;
+            border-color: white;
+        }
+
+        .btn-sair {
+            background: rgba(220, 53, 69, 0.8);
+            color: white;
+            padding: 8px 20px;
+            font-size: 0.9em;
+        }
+
+        .btn-excluir {
+            background: #dc3545;
+            color: white;
+            padding: 5px 15px;
+            font-size: 0.8em;
+            border-radius: 15px;
+        }
+
+        .btn-excluir:hover {
+            background: #c82333;
+            transform: scale(1.05);
+        }
+
+        .btn-ver-participantes {
+            background: linear-gradient(45deg, #17a2b8, #138496);
+            color: white;
+            padding: 8px 15px;
+            font-size: 0.85em;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        .btn-ver-participantes:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(23, 162, 184, 0.4);
+        }
+
+        .sorteios-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .sorteio-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            position: relative;
+        }
+
+        .sorteio-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .sorteio-card.encerrado {
+            opacity: 0.8;
+            border: 2px solid #28a745;
+        }
+
+        .sorteio-card.encerrado .sorteio-imagem::after {
+            content: '🏆 SORTEIO REALIZADO';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(40, 167, 69, 0.9);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 1.2em;
+            z-index: 2;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+
+        .sorteio-imagem {
+            width: 100%;
+            height: 220px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 4em;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sorteio-imagem::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+            animation: rotate 10s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .sorteio-imagem img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: relative;
+            z-index: 1;
+        }
+
+        .sorteio-info {
+            padding: 25px;
+        }
+
+        .sorteio-titulo {
+            font-size: 1.4em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sorteio-premio {
+            color: #FFD700;
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+            background: rgba(255, 215, 0, 0.1);
+            padding: 8px 15px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .sorteio-descricao {
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+
+        .sorteio-data {
+            background: rgba(102, 126, 234, 0.1);
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 0.9em;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .sorteio-data .data-hora {
+            font-size: 1.1em;
+            color: #764ba2;
+        }
+
+        .sorteio-contador {
+            background: linear-gradient(45deg, #ffc107, #ff9800);
+            color: white;
+            padding: 8px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .sorteio-detalhes {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(102, 126, 234, 0.05);
+            border-radius: 15px;
+        }
+
+        .sorteio-participantes {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .sorteio-valor {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .numero-sorte {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+
+        .numero-sorte .numero {
+            font-size: 2em;
+            display: block;
+        }
+
+        .vencedor-anuncio {
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            color: #333;
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 15px 0;
+            font-weight: bold;
+            animation: brilho 1s infinite;
+        }
+
+        @keyframes brilho {
+            0%, 100% { box-shadow: 0 0 10px rgba(255, 215, 0, 0.5); }
+            50% { box-shadow: 0 0 30px rgba(255, 215, 0, 0.8); }
+        }
+
+        .vencedor-anuncio .vencedor-nome {
+            font-size: 1.3em;
+            display: block;
+            margin: 5px 0;
+        }
+
+        .vencedor-anuncio .vencedor-numero {
+            font-size: 2em;
+            display: block;
+            color: #dc3545;
+        }
+
+        .btn-participar {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            color: #333;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .btn-participar:hover:not(:disabled) {
+            transform: scale(1.02);
+            box-shadow: 0 10px 25px rgba(255, 215, 0, 0.4);
+        }
+
+        .btn-participar:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            animation: fadeIn 0.3s;
+            overflow-y: auto;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 25px;
+            padding: 30px;
+            max-width: 600px;
+            margin: 30px auto;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.4);
+            animation: slideIn 0.3s;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-content-large {
+            max-width: 800px;
+        }
+
+        .modal-content-chat {
+            max-width: 900px;
+            height: 80vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal h2 {
+            margin-bottom: 25px;
+            color: #333;
+            font-size: 1.8em;
+            text-align: center;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .modal h3 {
+            margin: 20px 0 15px;
+            color: #333;
+            font-size: 1.3em;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1em;
+            transition: all 0.3s;
+            background: #f8f9fa;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group textarea {
+            height: 80px;
+            resize: vertical;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-close {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        .btn-whatsapp {
+            background: #25D366;
+            color: white;
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+        }
+
+        .btn-whatsapp:hover {
+            background: #128C7E;
+            transform: translateY(-2px);
+        }
+
+        .mensagem {
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .mensagem-sucesso {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .mensagem-erro {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            flex: 1;
+        }
+
+        .participantes-lista {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .participante-item {
+            display: flex;
+            align-items: center;
+            padding: 8px;
+            margin-bottom: 5px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .participante-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .participante-nome {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .participante-numero {
+            margin-left: auto;
+            background: #28a745;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+
+        .participante-status {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #28a745;
+            margin-left: 10px;
+        }
+
+        .chat-mensagens {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            min-height: 300px;
+            max-height: 400px;
+        }
+
+        .chat-mensagem {
+            margin-bottom: 10px;
+            padding: 10px 15px;
+            border-radius: 15px;
+            max-width: 70%;
+            word-wrap: break-word;
+            animation: mensagemEntrada 0.3s;
+        }
+
+        @keyframes mensagemEntrada {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .chat-mensagem-propria {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 5px;
+        }
+
+        .chat-mensagem-outra {
+            background: white;
+            color: #333;
+            border: 1px solid #e0e0e0;
+            border-bottom-left-radius: 5px;
+        }
+
+        .chat-mensagem-sistema {
+            background: #fff3cd;
+            color: #856404;
+            text-align: center;
+            max-width: 100%;
+            font-size: 0.9em;
+            border: 1px solid #ffc107;
+        }
+
+        /* NOVA CLASSE: Mensagem do ADM */
+        .chat-mensagem-adm {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            color: white;
+            border: 2px solid #ff4757;
+            box-shadow: 0 4px 15px rgba(220, 53, 69, 0.4);
+            position: relative;
+            animation: admMensagemEntrada 0.5s;
+        }
+
+        @keyframes admMensagemEntrada {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .chat-mensagem-adm .coroa-icone {
+            font-size: 1.2em;
+            margin-right: 5px;
+            animation: coroaBrilho 1s infinite;
+        }
+
+        @keyframes coroaBrilho {
+            0%, 100% { 
+                text-shadow: 0 0 5px rgba(255, 215, 0, 0.5);
+                transform: scale(1);
+            }
+            50% { 
+                text-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+                transform: scale(1.1);
+            }
+        }
+
+        .chat-mensagem-nome {
+            font-weight: bold;
+            font-size: 0.8em;
+            margin-bottom: 3px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .chat-mensagem-hora {
+            font-size: 0.7em;
+            opacity: 0.7;
+            text-align: right;
+            margin-top: 3px;
+        }
+
+        .chat-input-area {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .chat-btn-enviar {
+            padding: 12px 25px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .chat-btn-enviar:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .lista-usuarios {
+            max-height: 300px;
+            overflow-y: auto;
+            margin: 15px 0;
+        }
+
+        .usuario-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 8px;
+        }
+
+        .usuario-info {
+            flex: 1;
+        }
+
+        .usuario-creditos {
+            font-weight: bold;
+            color: #667eea;
+            margin: 0 15px;
+        }
+
+        .usuario-acoes {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .credito-input {
+            width: 80px;
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .btn-credito-add {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8em;
+        }
+
+        .btn-credito-remove {
+            background: #ffc107;
+            color: #333;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8em;
+        }
+
+        .sorteio-admin-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 8px;
+        }
+
+        .footer-admin {
+            position: fixed;
+            bottom: 0;
+            right: 0;
+            padding: 10px;
+            z-index: 100;
+        }
+
+        .adm-badge {
+            background: linear-gradient(45deg, #dc3545, #ff4757);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.7em;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            margin-left: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .user-area {
+                justify-content: center;
+            }
+
+            .chat-mensagem {
+                max-width: 85%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="background-pattern"></div>
+    <div class="container">
+        <div class="header">
+            <div class="logo">🎰 Sorteios Bet</div>
+            <div class="user-area">
+                <div class="saldo-container" id="saldoContainer" style="display: none;">
+                    <span class="saldo-icon">💰</span>
+                    <span class="saldo-valor" id="saldoValor">0 créditos</span>
+                </div>
+                <button class="btn btn-creditos" id="btnCreditos" style="display: none;" onclick="abrirAdicionarCreditos()">
+                    ➕ Créditos
+                </button>
+                <button class="btn btn-login" id="btnLogin" onclick="abrirLogin()">
+                    👤 Entrar / Cadastrar
+                </button>
+                <button class="btn btn-sair" id="btnSair" style="display: none;" onclick="sair()">
+                    Sair
+                </button>
+            </div>
+        </div>
+
+        <div class="sorteios-grid" id="sorteiosGrid">
+            <!-- Sorteios serão inseridos aqui -->
+        </div>
+    </div>
+
+    <!-- Botão ADM discreto -->
+    <button class="btn btn-admin" onclick="abrirLoginADM()" title="Área Administrativa">
+        ⚙️
+    </button>
+
+    <!-- Modal de Login -->
+    <div class="modal" id="modalLogin">
+        <div class="modal-content">
+            <h2>🔐 Login / Cadastro</h2>
+            <div id="mensagemLogin"></div>
+            <div class="form-group">
+                <label>Nome de usuário</label>
+                <input type="text" id="loginUsuario" placeholder="Digite seu usuário">
+            </div>
+            <div class="form-group">
+                <label>Senha</label>
+                <input type="password" id="loginSenha" placeholder="Digite sua senha">
+            </div>
+            <button class="btn-submit" onclick="fazerLogin()">Entrar</button>
+            <button class="btn-submit" style="background: #6c757d; margin-top: 10px;" onclick="fazerCadastro()">Criar Nova Conta</button>
+            <button class="btn-close" onclick="fecharModal('modalLogin')">Fechar</button>
+        </div>
+    </div>
+
+    <!-- Modal Adicionar Créditos -->
+    <div class="modal" id="modalCreditos">
+        <div class="modal-content">
+            <h2>💳 Adicionar Créditos</h2>
+            <div id="mensagemCreditos"></div>
+            <div class="form-group">
+                <label>Seu usuário</label>
+                <input type="text" id="creditosUsuario" placeholder="Digite seu usuário" readonly>
+            </div>
+            <div class="form-group">
+                <label>Valor desejado (R$)</label>
+                <input type="number" id="creditosValor" placeholder="Ex: 50.00" step="0.01" min="1">
+            </div>
+            <div class="form-group">
+                <label>Quantidade de créditos</label>
+                <input type="text" id="creditosQuantidade" placeholder="Calculado automaticamente" readonly>
+            </div>
+            <button class="btn-whatsapp" onclick="enviarWhatsApp()">
+                📱 Solicitar via WhatsApp
+            </button>
+            <button class="btn-close" onclick="fecharModal('modalCreditos')">Fechar</button>
+        </div>
+    </div>
+
+    <!-- Modal Participantes e Chat -->
+    <div class="modal" id="modalParticipantes">
+        <div class="modal-content modal-content-chat">
+            <h2 id="modalParticipantesTitulo">👥 Participantes do Sorteio</h2>
+            <div class="chat-container">
+                <div class="participantes-lista" id="participantesLista">
+                    <!-- Lista de participantes -->
+                </div>
+                <div class="chat-mensagens" id="chatMensagens">
+                    <!-- Mensagens do chat -->
+                </div>
+                <div class="chat-input-area">
+                    <input type="text" class="chat-input" id="chatInput" placeholder="Digite sua mensagem..." onkeypress="if(event.key==='Enter') enviarMensagem()">
+                    <button class="chat-btn-enviar" onclick="enviarMensagem()">📤 Enviar</button>
+                </div>
+            </div>
+            <button class="btn-close" onclick="fecharModal('modalParticipantes')">Fechar</button>
+        </div>
+    </div>
+
+    <!-- Modal de Login ADM -->
+    <div class="modal" id="modalLoginADM">
+        <div class="modal-content">
+            <h2>⚙️ Acesso Administrativo</h2>
+            <div id="mensagemLoginADM"></div>
+            <div class="form-group">
+                <label>Usuário ADM</label>
+                <input type="text" id="admUsuario" placeholder="Digite o usuário administrador">
+            </div>
+            <div class="form-group">
+                <label>Senha ADM</label>
+                <input type="password" id="admSenha" placeholder="Digite a senha administrador">
+            </div>
+            <button class="btn-submit" onclick="loginADM()">Acessar Painel ADM</button>
+            <button class="btn-close" onclick="fecharModal('modalLoginADM')">Fechar</button>
+        </div>
+    </div>
+
+    <!-- Modal Painel ADM -->
+    <div class="modal" id="modalPainelADM">
+        <div class="modal-content modal-content-large">
+            <h2>🎯 Painel Administrativo</h2>
+            <div id="mensagemADM"></div>
+            
+            <h3>📊 Criar Novo Sorteio</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Nome do Sorteio</label>
+                    <input type="text" id="sorteioNome" placeholder="Ex: iPhone 15 Pro Max">
+                </div>
+                <div class="form-group">
+                    <label>Prêmio</label>
+                    <input type="text" id="sorteioPremio" placeholder="Ex: iPhone 15 Pro Max 256GB">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Valor do Prêmio (R$)</label>
+                    <input type="number" id="sorteioValorPremio" placeholder="Ex: 9999.90" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>Valor da Inscrição (R$)</label>
+                    <input type="number" id="sorteioValorInscricao" placeholder="Ex: 10.00" step="0.01">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Data do Sorteio</label>
+                    <input type="date" id="sorteioData" min="">
+                </div>
+                <div class="form-group">
+                    <label>Hora do Sorteio</label>
+                    <input type="time" id="sorteioHora">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Máximo de participantes</label>
+                    <input type="number" id="sorteioMaxParticipantes" placeholder="Ex: 1000">
+                </div>
+                <div class="form-group">
+                    <label>Imagem (URL)</label>
+                    <input type="url" id="sorteioImagem" placeholder="https://exemplo.com/imagem.jpg">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Descrição</label>
+                <textarea id="sorteioDescricao" placeholder="Descreva os detalhes do sorteio..."></textarea>
+            </div>
+            <button class="btn-submit" onclick="criarSorteio()">🎉 Criar Sorteio</button>
+
+            <h3>🗑️ Gerenciar Sorteios</h3>
+            <div class="lista-usuarios" id="listaSorteiosADM">
+                <!-- Lista de sorteios para excluir -->
+            </div>
+
+            <h3>👥 Gerenciar Usuários</h3>
+            <div class="lista-usuarios" id="listaUsuariosADM">
+                <!-- Lista de usuários -->
+            </div>
+
+            <button class="btn-close" onclick="fecharModal('modalPainelADM')">Fechar Painel</button>
+        </div>
+    </div>
+
+    <script>
+        // Dados do sistema
+        let usuarios = JSON.parse(localStorage.getItem('usuarios')) || [];
+        let sorteios = JSON.parse(localStorage.getItem('sorteios')) || [];
+        let usuarioLogado = JSON.parse(localStorage.getItem('usuarioLogado')) || null;
+        let admLogado = false;
+        let chatAtual = null;
+        let chatInterval = null;
+        let contadorInterval = null;
+
+        // Credenciais ADM
+        const ADM_USUARIO = 'ADMJOSE';
+        const ADM_SENHA = 'ADMJOSE';
+        const WHATSAPP_NUMERO = '5566992248258';
+
+        // Função para verificar se o usuário é ADM
+        function isADM(usuario) {
+            return usuario === ADM_USUARIO;
+        }
+
+        // Inicializar com alguns sorteios de exemplo
+        if (sorteios.length === 0) {
+            const dataFutura1 = new Date();
+            dataFutura1.setDate(dataFutura1.getDate() + 7);
+            
+            const dataFutura2 = new Date();
+            dataFutura2.setDate(dataFutura2.getDate() + 14);
+            
+            sorteios = [
+                {
+                    id: 1,
+                    nome: 'iPhone 15 Pro Max',
+                    premio: 'iPhone 15 Pro Max 256GB',
+                    valorPremio: 9999.90,
+                    valorInscricao: 15.00,
+                    maxParticipantes: 1000,
+                    participantes: [],
+                    numerosSorte: {},
+                    vencedor: null,
+                    numeroVencedor: null,
+                    imagem: 'https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?w=400&h=300&fit=crop',
+                    descricao: 'Sorteio imperdível do iPhone mais avançado da Apple!',
+                    data: new Date().toISOString(),
+                    dataSorteio: dataFutura1.toISOString().split('T')[0],
+                    horaSorteio: '20:00',
+                    realizado: false,
+                    chat: []
+                },
+                {
+                    id: 2,
+                    nome: 'PlayStation 5',
+                    premio: 'PlayStation 5 Digital Edition',
+                    valorPremio: 4500.00,
+                    valorInscricao: 10.00,
+                    maxParticipantes: 500,
+                    participantes: [],
+                    numerosSorte: {},
+                    vencedor: null,
+                    numeroVencedor: null,
+                    imagem: 'https://images.unsplash.com/photo-1606813907291-d86efa9b94db?w=400&h=300&fit=crop',
+                    descricao: 'Concorra a um PS5 e mergulhe na nova geração de games!',
+                    data: new Date().toISOString(),
+                    dataSorteio: dataFutura2.toISOString().split('T')[0],
+                    horaSorteio: '20:00',
+                    realizado: false,
+                    chat: []
+                }
+            ];
+            localStorage.setItem('sorteios', JSON.stringify(sorteios));
+        }
+
+        // Garantir que todos os sorteios tenham as propriedades necessárias
+        sorteios.forEach(sorteio => {
+            if (!sorteio.chat) sorteio.chat = [];
+            if (!sorteio.numerosSorte) sorteio.numerosSorte = {};
+            if (!sorteio.vencedor) sorteio.vencedor = null;
+            if (!sorteio.numeroVencedor) sorteio.numeroVencedor = null;
+            if (!sorteio.realizado) sorteio.realizado = false;
+            if (!sorteio.dataSorteio) {
+                const dataFutura = new Date();
+                dataFutura.setDate(dataFutura.getDate() + 30);
+                sorteio.dataSorteio = dataFutura.toISOString().split('T')[0];
+            }
+            if (!sorteio.horaSorteio) sorteio.horaSorteio = '20:00';
+        });
+        localStorage.setItem('sorteios', JSON.stringify(sorteios));
+
+        // Função para verificar e realizar sorteios
+        function verificarSorteios() {
+            const agora = new Date();
+            let houveAlteracao = false;
+            
+            sorteios.forEach(sorteio => {
+                if (!sorteio.realizado && sorteio.participantes.length > 0) {
+                    const dataHoraSorteio = new Date(`${sorteio.dataSorteio}T${sorteio.horaSorteio}:00`);
+                    
+                    if (agora >= dataHoraSorteio) {
+                        // Realizar o sorteio
+                        realizarSorteioAutomatico(sorteio);
+                        houveAlteracao = true;
+                    }
+                }
+            });
+            
+            if (houveAlteracao) {
+                localStorage.setItem('sorteios', JSON.stringify(sorteios));
+                carregarSorteios();
+            }
+        }
+
+        function realizarSorteioAutomatico(sorteio) {
+            // Gerar número vencedor aleatório
+            const numeroVencedor = Math.floor(Math.random() * 1000000) + 1;
+            
+            // Encontrar o participante com o número mais próximo
+            let vencedor = null;
+            let menorDiferenca = Infinity;
+            
+            for (const [participante, numero] of Object.entries(sorteio.numerosSorte)) {
+                const diferenca = Math.abs(numero - numeroVencedor);
+                if (diferenca < menorDiferenca) {
+                    menorDiferenca = diferenca;
+                    vencedor = participante;
+                }
+            }
+            
+            sorteio.numeroVencedor = numeroVencedor;
+            sorteio.vencedor = vencedor;
+            sorteio.realizado = true;
+            
+            // Adicionar mensagem no chat
+            const mensagemSistema = {
+                tipo: 'sistema',
+                texto: `🎉 SORTEIO REALIZADO! Número sorteado: ${numeroVencedor}. Vencedor: ${vencedor || 'Nenhum participante'} 🏆`,
+                hora: new Date().toLocaleTimeString()
+            };
+            sorteio.chat.push(mensagemSistema);
+        }
+
+        // Funções de utilidade
+        function atualizarInterface() {
+            const btnLogin = document.getElementById('btnLogin');
+            const btnSair = document.getElementById('btnSair');
+            const btnCreditos = document.getElementById('btnCreditos');
+            const saldoContainer = document.getElementById('saldoContainer');
+            const saldoValor = document.getElementById('saldoValor');
+
+            if (usuarioLogado) {
+                btnLogin.style.display = 'none';
+                btnSair.style.display = 'block';
+                btnCreditos.style.display = 'block';
+                saldoContainer.style.display = 'flex';
+                saldoValor.textContent = `${usuarioLogado.creditos} créditos`;
+            } else {
+                btnLogin.style.display = 'block';
+                btnSair.style.display = 'none';
+                btnCreditos.style.display = 'none';
+                saldoContainer.style.display = 'none';
+            }
+        }
+
+        function carregarSorteios() {
+            verificarSorteios();
+            
+            const grid = document.getElementById('sorteiosGrid');
+            grid.innerHTML = '';
+
+            sorteios.forEach(sorteio => {
+                const card = document.createElement('div');
+                card.className = `sorteio-card ${sorteio.realizado ? 'encerrado' : ''}`;
+                
+                let conteudoExtra = '';
+                
+                // Mostrar contador ou resultado
+                if (sorteio.realizado) {
+                    conteudoExtra = `
+                        <div class="vencedor-anuncio">
+                            🏆 SORTEIO REALIZADO
+                            <span class="vencedor-nome">Vencedor: ${sorteio.vencedor || 'Nenhum'}</span>
+                            <span class="vencedor-numero">Nº: ${sorteio.numeroVencedor}</span>
+                        </div>
+                    `;
+                } else {
+                    const dataSorteio = new Date(`${sorteio.dataSorteio}T${sorteio.horaSorteio}:00`);
+                    const agora = new Date();
+                    const diferenca = dataSorteio - agora;
+                    
+                    if (diferenca > 0) {
+                        const dias = Math.floor(diferenca / (1000 * 60 * 60 * 24));
+                        const horas = Math.floor((diferenca % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                        const minutos = Math.floor((diferenca % (1000 * 60 * 60)) / (1000 * 60));
+                        
+                        conteudoExtra = `
+                            <div class="sorteio-contador">
+                                ⏰ Faltam: ${dias}d ${horas}h ${minutos}min
+                            </div>
+                        `;
+                    } else {
+                        conteudoExtra = `
+                            <div class="sorteio-contador" style="background: #dc3545;">
+                                🔴 Sorteio em andamento...
+                            </div>
+                        `;
+                    }
+                }
+                
+                // Mostrar número da sorte do usuário
+                let numeroSorteHTML = '';
+                if (usuarioLogado && sorteio.numerosSorte[usuarioLogado.usuario]) {
+                    numeroSorteHTML = `
+                        <div class="numero-sorte">
+                            🎲 Seu número da sorte:
+                            <span class="numero">${sorteio.numerosSorte[usuarioLogado.usuario]}</span>
+                        </div>
+                    `;
+                }
+                
+                card.innerHTML = `
+                    <div class="sorteio-imagem">
+                        ${sorteio.imagem ? 
+                            `<img src="${sorteio.imagem}" alt="${sorteio.nome}" onerror="this.parentElement.innerHTML='🎁'">` : 
+                            '🎁'}
+                    </div>
+                    <div class="sorteio-info">
+                        <div class="sorteio-titulo">${sorteio.nome}</div>
+                        <div class="sorteio-premio">🏆 ${sorteio.premio}</div>
+                        <div class="sorteio-descricao">${sorteio.descricao}</div>
+                        <div class="sorteio-data">
+                            📅 Data do Sorteio: 
+                            <span class="data-hora">${formatarData(sorteio.dataSorteio)} às ${sorteio.horaSorteio}</span>
+                        </div>
+                        ${conteudoExtra}
+                        ${numeroSorteHTML}
+                        <div class="sorteio-detalhes">
+                            <div class="sorteio-participantes">
+                                👥 ${sorteio.participantes.length} / ${sorteio.maxParticipantes} participantes
+                            </div>
+                            <div class="sorteio-valor">
+                                R$ ${sorteio.valorInscricao.toFixed(2)}
+                            </div>
+                        </div>
+                        <button class="btn-participar" 
+                                onclick="participarSorteio(${sorteio.id})"
+                                ${sorteio.realizado ? 'disabled' : ''}>
+                            ${sorteio.realizado ? '🔒 Sorteio Encerrado' : '🎯 Participar Agora'}
+                        </button>
+                        <button class="btn-ver-participantes" onclick="verParticipantes(${sorteio.id})">
+                            👥 Ver Participantes e Chat
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function formatarData(dataString) {
+            const partes = dataString.split('-');
+            return `${partes[2]}/${partes[1]}/${partes[0]}`;
+        }
+
+        function carregarListaADM() {
+            const listaSorteios = document.getElementById('listaSorteiosADM');
+            listaSorteios.innerHTML = '<h4>Sorteios Ativos:</h4>';
+            
+            sorteios.forEach(sorteio => {
+                const status = sorteio.realizado ? '✅ Realizado' : '⏳ Pendente';
+                const item = document.createElement('div');
+                item.className = 'sorteio-admin-item';
+                item.innerHTML = `
+                    <span>🎁 ${sorteio.nome} - ${sorteio.participantes.length} participantes - ${status}</span>
+                    <span style="font-size: 0.8em; color: #666;">
+                        📅 ${formatarData(sorteio.dataSorteio)} ${sorteio.horaSorteio}
+                    </span>
+                    <button class="btn-excluir" onclick="excluirSorteio(${sorteio.id})">🗑️ Excluir</button>
+                `;
+                listaSorteios.appendChild(item);
+            });
+
+            const listaUsuarios = document.getElementById('listaUsuariosADM');
+            listaUsuarios.innerHTML = '<h4>Usuários Cadastrados:</h4>';
+            
+            usuarios.forEach(user => {
+                const item = document.createElement('div');
+                item.className = 'usuario-item';
+                item.innerHTML = `
+                    <div class="usuario-info">
+                        <strong>${user.usuario}</strong>
+                        ${isADM(user.usuario) ? '<span class="adm-badge">👑 ADM</span>' : ''}
+                        <span class="usuario-creditos">💰 ${user.creditos} créditos</span>
+                    </div>
+                    <div class="usuario-acoes">
+                        <input type="number" class="credito-input" id="credito_${user.usuario}" placeholder="Valor" step="0.01" min="0.01">
+                        <button class="btn-credito-add" onclick="adicionarCreditosUser('${user.usuario}')">➕</button>
+                        <button class="btn-credito-remove" onclick="removerCreditosUser('${user.usuario}')">➖</button>
+                        <button class="btn-excluir" onclick="excluirUsuario('${user.usuario}')">🗑️</button>
+                    </div>
+                `;
+                listaUsuarios.appendChild(item);
+            });
+        }
+
+        function abrirLogin() {
+            if (!usuarioLogado) {
+                document.getElementById('modalLogin').style.display = 'block';
+            }
+        }
+
+        function fecharModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+            
+            if (modalId === 'modalParticipantes') {
+                if (chatInterval) {
+                    clearInterval(chatInterval);
+                    chatInterval = null;
+                }
+                chatAtual = null;
+            }
+        }
+
+        function fazerLogin() {
+            const usuario = document.getElementById('loginUsuario').value;
+            const senha = document.getElementById('loginSenha').value;
+            const mensagemDiv = document.getElementById('mensagemLogin');
+
+            if (!usuario || !senha) {
+                mensagemDiv.innerHTML = '<div class="mensagem mensagem-erro">Preencha todos os campos!</div>';
+                return;
+            }
+
+            const user = usuarios.find(u => u.usuario === usuario && u.senha === senha);
+            
+            if (user) {
+                usuarioLogado = user;
+                localStorage.setItem('usuarioLogado', JSON.stringify(usuarioLogado));
+                mensagemDiv.innerHTML = '<div class="mensagem mensagem-sucesso">Login realizado com sucesso!</div>';
+                setTimeout(() => {
+                    fecharModal('modalLogin');
+                    atualizarInterface();
+                    carregarSorteios();
+                    document.getElementById('loginUsuario').value = '';
+                    document.getElementById('loginSenha').value = '';
+                    mensagemDiv.innerHTML = '';
+                }, 1000);
+            } else {
+                mensagemDiv.innerHTML = '<div class="mensagem mensagem-erro">Usuário ou senha incorretos!</div>';
+            }
+        }
+
+        function fazerCadastro() {
+            const usuario = document.getElementById('loginUsuario').value;
+            const senha = document.getElementById('loginSenha').value;
+            const mensagemDiv = document.getElementById('mensagemLogin');
+
+            if (!usuario || !senha) {
+                mensagemDiv.innerHTML = '<div class="mensagem mensagem-erro">Preencha todos os campos!</div>';
+                return;
+            }
+
+            if (usuarios.find(u => u.usuario === usuario)) {
+                mensagemDiv.innerHTML = '<div class="mensagem mensagem-erro">Usuário já existe!</div>';
+                return;
+            }
+
+            const novoUsuario = {
+                usuario: usuario,
+                senha: senha,
+                creditos: 0,
+                dataCadastro: new Date().toISOString()
+            };
+
+            usuarios.push(novoUsuario);
+            localStorage.setItem('usuarios', JSON.stringify(usuarios));
+            
+            usuarioLogado = novoUsuario;
+            localStorage.setItem('usuarioLogado', JSON.stringify(usuarioLogado));
+            
+            mensagemDiv.innerHTML = '<div class="mensagem mensagem-sucesso">Conta criada com sucesso! Adicione créditos para participar dos sorteios.</div>';
+            
+            setTimeout(() => {
+                fecharModal('modalLogin');
+                atualizarInterface();
+                carregarSorteios();
+                document.getElementById('loginUsuario').value = '';
+                document.getElementById('loginSenha').value = '';
+                mensagemDiv.innerHTML = '';
+            }, 2000);
+        }
+
+        function sair() {
+            usuarioLogado = null;
+            localStorage.removeItem('usuarioLogado');
+            admLogado = false;
+            atualizarInterface();
+            carregarSorteios();
+        }
+
+        function abrirAdicionarCreditos() {
+            if (!usuarioLogado) {
+                alert('Faça login primeiro!');
+                return;
+            }
+            document.getElementById('creditosUsuario').value = usuarioLogado.usuario;
+            document.getElementById('creditosValor').value = '';
+            document.getElementById('creditosQuantidade').value = '';
+            document.getElementById('modalCreditos').style.display = 'block';
+            
+            document.getElementById('creditosValor').addEventListener('input', function() {
+                const valor = parseFloat(this.value) || 0;
+                document.getElementById('creditosQuantidade').value = Math.floor(valor) + ' créditos';
+            });
+        }
+
+        function enviarWhatsApp() {
+            const usuario = document.getElementById('creditosUsuario').value;
+            const valor = document.getElementById('creditosValor').value;
+            const mensagemDiv = document.getElementById('mensagemCreditos');
+
+            if (!valor || valor <= 0) {
+                mensagemDiv.innerHTML = '<div class="mensagem mensagem-erro">Digite um valor válido!</div>';
+                return;
+            }
+
+            const mensagem = encodeURIComponent(
+                `🎰 *SOLICITAÇÃO DE CRÉDITOS - SORTEIOS BET*\n\n` +
+                `👤 *Usuário:* ${usuario}\n` +
+                `💰 *Valor:* R$ ${parseFloat(valor).toFixed(2)}\n` +
+                `🎯 *Créditos:* ${Math.floor(valor)} créditos\n\n` +
+                `📱 Aguardando confirmação do pagamento.`
+            );
+
+            const urlWhatsApp = `https://wa.me/${WHATSAPP_NUMERO}?text=${mensagem}`;
+            
+            mensagemDiv.innerHTML = '<div class="mensagem mensagem-sucesso">Redirecionando para o WhatsApp...</div>';
+            
+            setTimeout(() => {
+                window.open(urlWhatsApp, '_blank');
+                fecharModal('modalCreditos');
+                mensagemDiv.innerHTML = '';
+            }, 1500);
+        }
+
+        function abrirLoginADM() {
+            if (!admLogado) {
+                document.getElementById('modalLoginADM').style.display = 'block';
+            } else {
+                carregarListaADM();
+                document.getElementById('modalPainelADM').style.display = 'block';
+            }
+        }
+
+        function loginADM() {
+            const usuario = document.getElementById('admUsuario').value;
+            const senha = document.getElementById('admSenha').value;
+            const mensagemDiv = document.getElementById('mensagemLoginADM');
+
+            if (usuario === ADM_USUARIO && senha === ADM_SENHA) {
+                admLogado = true;
+                mensagemDiv.innerHTML = '<div class="mensagem mensagem-sucesso">Acesso autorizado!</div>';
+                setTimeout(() => {
+                    fecharModal('modalLoginADM');
+                    carregarListaADM();
+                    document.getElementById('modalPainelADM').style.display = 'block';
+                    document.getElementById('admUsuario').value = '';
+                    document.getElementById('admSenha').value = '';
+                    mensagemDiv.innerHTML = '';
+                }, 1000);
+            } else {
+                mensagemDiv.innerHTML = '<div class="mensagem mensagem-erro">Credenciais inválidas!</div>';
+            }
+        }
+
+        function criarSorteio() {
+            const nome = document.getElementById('sorteioNome').value;
+            const premio = document.getElementById('sorteioPremio').value;
+            const valorPremio = parseFloat(document.getElementById('sorteioValorPremio').value);
+            const valorInscricao = parseFloat(document.getElementById('sorteioValorInscricao').value);
+            const maxParticipantes = parseInt(document.getElementById('sorteioMaxParticipantes').value);
+            const imagem = document.getElementById('sorteioImagem').value;
+            const descricao = document.getElementById('sorteioDescricao').value;
+            const dataSorteio = document.getElementById('sorteioData').value;
+            const horaSorteio = document.getElementById('sorteioHora').value;
+            const mensagemDiv = document.getElementById('mensagemADM');
+
+            if (!nome || !premio || !valorPremio || !valorInscricao || !maxParticipantes || !descricao || !dataSorteio || !horaSorteio) {
+                mensagemDiv.innerHTML = '<div class="mensagem mensagem-erro">Preencha todos os campos obrigatórios!</div>';
+                return;
+            }
+
+            const novoSorteio = {
+                id: Date.now(),
+                nome: nome,
+                premio: premio,
+                valorPremio: valorPremio,
+                valorInscricao: valorInscricao,
+                maxParticipantes: maxParticipantes,
+                participantes: [],
+                numerosSorte: {},
+                vencedor: null,
+                numeroVencedor: null,
+                imagem: imagem,
+                descricao: descricao,
+                data: new Date().toISOString(),
+                dataSorteio: dataSorteio,
+                horaSorteio: horaSorteio,
+                realizado: false,
+                chat: []
+            };
+
+            sorteios.push(novoSorteio);
+            localStorage.setItem('sorteios', JSON.stringify(sorteios));
+            
+            mensagemDiv.innerHTML = '<div class="mensagem mensagem-sucesso">Sorteio criado com sucesso!</div>';
+            
+            document.getElementById('sorteioNome').value = '';
+            document.getElementById('sorteioPremio').value = '';
+            document.getElementById('sorteioValorPremio').value = '';
+            document.getElementById('sorteioValorInscricao').value = '';
+            document.getElementById('sorteioMaxParticipantes').value = '';
+            document.getElementById('sorteioImagem').value = '';
+            document.getElementById('sorteioDescricao').value = '';
+            document.getElementById('sorteioData').value = '';
+            document.getElementById('sorteioHora').value = '';
+            
+            setTimeout(() => {
+                mensagemDiv.innerHTML = '';
+                carregarSorteios();
+                carregarListaADM();
+            }, 1500);
+        }
+
+        function excluirSorteio(id) {
+            if (confirm('Tem certeza que deseja excluir este sorteio?')) {
+                sorteios = sorteios.filter(s => s.id !== id);
+                localStorage.setItem('sorteios', JSON.stringify(sorteios));
+                carregarSorteios();
+                carregarListaADM();
+                alert('Sorteio excluído com sucesso!');
+            }
+        }
+
+        function excluirUsuario(usuario) {
+            if (confirm(`Tem certeza que deseja excluir o usuário "${usuario}"?`)) {
+                usuarios = usuarios.filter(u => u.usuario !== usuario);
+                localStorage.setItem('usuarios', JSON.stringify(usuarios));
+                
+                if (usuarioLogado && usuarioLogado.usuario === usuario) {
+                    sair();
+                }
+                
+                carregarListaADM();
+                alert('Usuário excluído com sucesso!');
+            }
+        }
+
+        function adicionarCreditosUser(usuario) {
+            const valorInput = document.getElementById(`credito_${usuario}`);
+            const valor = parseFloat(valorInput.value);
+            
+            if (!valor || valor <= 0) {
+                alert('Digite um valor válido!');
+                return;
+            }
+
+            const user = usuarios.find(u => u.usuario === usuario);
+            if (user) {
+                user.creditos += valor;
+                localStorage.setItem('usuarios', JSON.stringify(usuarios));
+                
+                if (usuarioLogado && usuarioLogado.usuario === usuario) {
+                    usuarioLogado.creditos = user.creditos;
+                    localStorage.setItem('usuarioLogado', JSON.stringify(usuarioLogado));
+                    atualizarInterface();
+                }
+                
+                valorInput.value = '';
+                carregarListaADM();
+                alert(`${valor} créditos adicionados para ${usuario}!`);
+            }
+        }
+
+        function removerCreditosUser(usuario) {
+            const valorInput = document.getElementById(`credito_${usuario}`);
+            const valor = parseFloat(valorInput.value);
+            
+            if (!valor || valor <= 0) {
+                alert('Digite um valor válido!');
+                return;
+            }
+
+            const user = usuarios.find(u => u.usuario === usuario);
+            if (user) {
+                if (user.creditos < valor) {
+                    alert('Usuário não possui créditos suficientes!');
+                    return;
+                }
+                
+                user.creditos -= valor;
+                localStorage.setItem('usuarios', JSON.stringify(usuarios));
+                
+                if (usuarioLogado && usuarioLogado.usuario === usuario) {
+                    usuarioLogado.creditos = user.creditos;
+                    localStorage.setItem('usuarioLogado', JSON.stringify(usuarioLogado));
+                    atualizarInterface();
+                }
+                
+                valorInput.value = '';
+                carregarListaADM();
+                alert(`${valor} créditos removidos de ${usuario}!`);
+            }
+        }
+
+        function participarSorteio(sorteioId) {
+            if (!usuarioLogado) {
+                alert('Faça login para participar do sorteio!');
+                abrirLogin();
+                return;
+            }
+
+            const sorteio = sorteios.find(s => s.id === sorteioId);
+            
+            if (!sorteio) {
+                alert('Sorteio não encontrado!');
+                return;
+            }
+
+            if (sorteio.realizado) {
+                alert('Este sorteio já foi realizado!');
+                return;
+            }
+
+            if (sorteio.participantes.includes(usuarioLogado.usuario)) {
+                alert('Você já está participando deste sorteio!');
+                return;
+            }
+
+            if (sorteio.participantes.length >= sorteio.maxParticipantes) {
+                alert('Este sorteio já atingiu o número máximo de participantes!');
+                return;
+            }
+
+            if (usuarioLogado.creditos < sorteio.valorInscricao) {
+                alert('Créditos insuficientes! Você precisa de ' + sorteio.valorInscricao + ' créditos.');
+                return;
+            }
+
+            if (confirm(`Confirmar participação no sorteio "${sorteio.nome}" por ${sorteio.valorInscricao} créditos?`)) {
+                usuarioLogado.creditos -= sorteio.valorInscricao;
+                sorteio.participantes.push(usuarioLogado.usuario);
+                
+                // Gerar número da sorte aleatório
+                const numeroSorte = Math.floor(Math.random() * 1000000) + 1;
+                sorteio.numerosSorte[usuarioLogado.usuario] = numeroSorte;
+                
+                // Adicionar mensagem no chat
+                const mensagemSistema = {
+                    tipo: 'sistema',
+                    texto: `${usuarioLogado.usuario} entrou no sorteio! Número da sorte: ${numeroSorte} 🎲`,
+                    hora: new Date().toLocaleTimeString()
+                };
+                sorteio.chat.push(mensagemSistema);
+                
+                localStorage.setItem('usuarioLogado', JSON.stringify(usuarioLogado));
+                localStorage.setItem('sorteios', JSON.stringify(sorteios));
+                
+                const userIndex = usuarios.findIndex(u => u.usuario === usuarioLogado.usuario);
+                if (userIndex !== -1) {
+                    usuarios[userIndex] = usuarioLogado;
+                    localStorage.setItem('usuarios', JSON.stringify(usuarios));
+                }
+                
+                atualizarInterface();
+                carregarSorteios();
+                alert(`✅ Participação confirmada! Seu número da sorte é: ${numeroSorte} 🍀`);
+            }
+        }
+
+        function verParticipantes(sorteioId) {
+            if (!usuarioLogado) {
+                alert('Faça login para ver os participantes e participar do chat!');
+                abrirLogin();
+                return;
+            }
+
+            const sorteio = sorteios.find(s => s.id === sorteioId);
+            if (!sorteio) {
+                alert('Sorteio não encontrado!');
+                return;
+            }
+
+            chatAtual = sorteioId;
+            
+            document.getElementById('modalParticipantesTitulo').textContent = 
+                `👥 ${sorteio.nome} - Chat em Tempo Real`;
+            
+            document.getElementById('modalParticipantes').style.display = 'block';
+            
+            carregarParticipantes(sorteio);
+            carregarMensagens(sorteio);
+            
+            if (chatInterval) {
+                clearInterval(chatInterval);
+            }
+            
+            chatInterval = setInterval(() => {
+                const sorteioAtualizado = sorteios.find(s => s.id === sorteioId);
+                if (sorteioAtualizado) {
+                    carregarParticipantes(sorteioAtualizado);
+                    carregarMensagens(sorteioAtualizado);
+                }
+            }, 2000);
+        }
+
+        function carregarParticipantes(sorteio) {
+            const lista = document.getElementById('participantesLista');
+            
+            if (sorteio.participantes.length === 0) {
+                lista.innerHTML = '<p style="text-align: center; color: #666;">Nenhum participante ainda. Seja o primeiro! 🎯</p>';
+                return;
+            }
+            
+            lista.innerHTML = sorteio.participantes.map(participante => {
+                const inicial = participante.charAt(0).toUpperCase();
+                const numero = sorteio.numerosSorte[participante];
+                const admBadge = isADM(participante) ? '<span class="adm-badge">👑 ADM</span>' : '';
+                return `
+                    <div class="participante-item">
+                        <div class="participante-avatar">${inicial}</div>
+                        <div class="participante-nome">
+                            ${participante}
+                            ${admBadge}
+                        </div>
+                        ${numero ? `<div class="participante-numero">🎲 ${numero}</div>` : ''}
+                        <div class="participante-status" title="Online"></div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function carregarMensagens(sorteio) {
+            const chatMensagens = document.getElementById('chatMensagens');
+            
+            if (!sorteio.chat || sorteio.chat.length === 0) {
+                chatMensagens.innerHTML = '<p style="text-align: center; color: #666; padding: 20px;">Nenhuma mensagem ainda. Seja o primeiro a enviar! 💬</p>';
+                return;
+            }
+            
+            chatMensagens.innerHTML = sorteio.chat.map(msg => {
+                if (msg.tipo === 'sistema') {
+                    return `
+                        <div class="chat-mensagem chat-mensagem-sistema">
+                            ${msg.texto}
+                            <div class="chat-mensagem-hora">${msg.hora}</div>
+                        </div>
+                    `;
+                } else if (msg.isADM) {
+                    // Mensagem do ADM - VERMELHA COM COROA
+                    return `
+                        <div class="chat-mensagem chat-mensagem-adm">
+                            <div class="chat-mensagem-nome">
+                                <span class="coroa-icone">👑</span> ${msg.usuario} 
+                                <span class="adm-badge">ADM</span>
+                            </div>
+                            ${msg.texto}
+                            <div class="chat-mensagem-hora">${msg.hora}</div>
+                        </div>
+                    `;
+                } else if (msg.usuario === usuarioLogado.usuario) {
+                    return `
+                        <div class="chat-mensagem chat-mensagem-propria">
+                            <div class="chat-mensagem-nome">Você</div>
+                            ${msg.texto}
+                            <div class="chat-mensagem-hora">${msg.hora}</div>
+                        </div>
+                    `;
+                } else {
+                    const admBadge = isADM(msg.usuario) ? '<span class="adm-badge">👑 ADM</span>' : '';
+                    return `
+                        <div class="chat-mensagem chat-mensagem-outra">
+                            <div class="chat-mensagem-nome">${msg.usuario} ${admBadge}</div>
+                            ${msg.texto}
+                            <div class="chat-mensagem-hora">${msg.hora}</div>
+                        </div>
+                    `;
+                }
+            }).join('');
+            
+            chatMensagens.scrollTop = chatMensagens.scrollHeight;
+        }
+
+        function enviarMensagem() {
+            if (!chatAtual || !usuarioLogado) return;
+            
+            const input = document.getElementById('chatInput');
+            const texto = input.value.trim();
+            
+            if (!texto) return;
+            
+            const sorteio = sorteios.find(s => s.id === chatAtual);
+            if (!sorteio) return;
+            
+            if (!sorteio.participantes.includes(usuarioLogado.usuario) && !isADM(usuarioLogado.usuario)) {
+                alert('Apenas participantes podem enviar mensagens no chat!');
+                return;
+            }
+            
+            const novaMensagem = {
+                tipo: 'usuario',
+                usuario: usuarioLogado.usuario,
+                texto: texto,
+                hora: new Date().toLocaleTimeString(),
+                isADM: isADM(usuarioLogado.usuario) // Marcar se é mensagem do ADM
+            };
+            
+            sorteio.chat.push(novaMensagem);
+            localStorage.setItem('sorteios', JSON.stringify(sorteios));
+            
+            input.value = '';
+            carregarMensagens(sorteio);
+        }
+
+        // Fechar modais ao clicar fora
+        window.onclick = function(event) {
+            if (event.target.className === 'modal') {
+                event.target.style.display = 'none';
+                if (event.target.id === 'modalParticipantes') {
+                    if (chatInterval) {
+                        clearInterval(chatInterval);
+                        chatInterval = null;
+                    }
+                    chatAtual = null;
+                }
+            }
+        }
+
+        // Atualizar contadores a cada minuto
+        setInterval(() => {
+            carregarSorteios();
+        }, 60000);
+
+        // Inicializar
+        atualizarInterface();
+        carregarSorteios();
+        
+        // Configurar data mínima para o campo de data
+        const hoje = new Date().toISOString().split('T')[0];
+        document.getElementById('sorteioData').setAttribute('min', hoje);
+    </script>
+</body>
+</html>
