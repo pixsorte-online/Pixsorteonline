@@ -16,6 +16,7 @@
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
             position: relative;
+            padding-bottom: 200px;
         }
 
         .background-pattern {
@@ -425,6 +426,108 @@
             cursor: not-allowed;
         }
 
+        /* RODAPÉ COM MARCAS */
+        .footer-marcas {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(15px);
+            border-top: 2px solid rgba(255, 215, 0, 0.3);
+            padding: 15px 0;
+            z-index: 99;
+            overflow: hidden;
+        }
+
+        .footer-marcas-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .footer-marcas-titulo {
+            text-align: center;
+            color: #FFD700;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .marcas-carrossel {
+            display: flex;
+            align-items: center;
+            gap: 40px;
+            animation: scrollMarcas 20s linear infinite;
+            width: max-content;
+        }
+
+        .marcas-carrossel:hover {
+            animation-play-state: paused;
+        }
+
+        @keyframes scrollMarcas {
+            0% {
+                transform: translateX(0);
+            }
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        .marca-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            min-width: 120px;
+            transition: all 0.3s;
+        }
+
+        .marca-item:hover {
+            transform: scale(1.1);
+        }
+
+        .marca-imagem-container {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border: 3px solid #FFD700;
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.3);
+            transition: all 0.3s;
+        }
+
+        .marca-item:hover .marca-imagem-container {
+            border-color: #FFA500;
+            box-shadow: 0 8px 25px rgba(255, 215, 0, 0.5);
+        }
+
+        .marca-imagem-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .marca-imagem-placeholder {
+            font-size: 2em;
+            color: #667eea;
+        }
+
+        .marca-nome {
+            color: white;
+            font-size: 0.85em;
+            font-weight: bold;
+            text-align: center;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+        }
+
         /* Modal */
         .modal {
             display: none;
@@ -723,7 +826,6 @@
             border: 1px solid #ffc107;
         }
 
-        /* NOVA CLASSE: Mensagem do ADM */
         .chat-mensagem-adm {
             background: linear-gradient(135deg, #dc3545, #c82333);
             color: white;
@@ -884,6 +986,39 @@
             margin-bottom: 8px;
         }
 
+        .marca-admin-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 8px;
+        }
+
+        .marca-admin-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .marca-admin-miniatura {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #667eea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .marca-admin-miniatura img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
         .footer-admin {
             position: fixed;
             bottom: 0;
@@ -922,6 +1057,10 @@
             .chat-mensagem {
                 max-width: 85%;
             }
+
+            body {
+                padding-bottom: 180px;
+            }
         }
     </style>
 </head>
@@ -949,6 +1088,18 @@
 
         <div class="sorteios-grid" id="sorteiosGrid">
             <!-- Sorteios serão inseridos aqui -->
+        </div>
+    </div>
+
+    <!-- Rodapé com Marcas -->
+    <div class="footer-marcas" id="footerMarcas">
+        <div class="footer-marcas-container">
+            <div class="footer-marcas-titulo">🌟 Parceiros e Patrocinadores 🌟</div>
+            <div style="overflow: hidden;">
+                <div class="marcas-carrossel" id="marcasCarrossel">
+                    <!-- Marcas serão inseridas aqui dinamicamente -->
+                </div>
+            </div>
         </div>
     </div>
 
@@ -1005,12 +1156,8 @@
         <div class="modal-content modal-content-chat">
             <h2 id="modalParticipantesTitulo">👥 Participantes do Sorteio</h2>
             <div class="chat-container">
-                <div class="participantes-lista" id="participantesLista">
-                    <!-- Lista de participantes -->
-                </div>
-                <div class="chat-mensagens" id="chatMensagens">
-                    <!-- Mensagens do chat -->
-                </div>
+                <div class="participantes-lista" id="participantesLista"></div>
+                <div class="chat-mensagens" id="chatMensagens"></div>
                 <div class="chat-input-area">
                     <input type="text" class="chat-input" id="chatInput" placeholder="Digite sua mensagem..." onkeypress="if(event.key==='Enter') enviarMensagem()">
                     <button class="chat-btn-enviar" onclick="enviarMensagem()">📤 Enviar</button>
@@ -1091,15 +1238,29 @@
             </div>
             <button class="btn-submit" onclick="criarSorteio()">🎉 Criar Sorteio</button>
 
-            <h3>🗑️ Gerenciar Sorteios</h3>
-            <div class="lista-usuarios" id="listaSorteiosADM">
-                <!-- Lista de sorteios para excluir -->
+            <h3>🌟 Gerenciar Marcas/Patrocinadores</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Nome da Marca</label>
+                    <input type="text" id="marcaNome" placeholder="Ex: Nike, Apple, etc.">
+                </div>
+                <div class="form-group">
+                    <label>URL da Imagem (logo)</label>
+                    <input type="url" id="marcaImagem" placeholder="https://exemplo.com/logo.png">
+                </div>
+            </div>
+            <button class="btn-submit" onclick="adicionarMarca()">➕ Adicionar Marca</button>
+            
+            <div class="lista-usuarios" id="listaMarcasADM" style="margin-top: 15px;">
+                <h4>Marcas Cadastradas:</h4>
+                <!-- Lista de marcas -->
             </div>
 
+            <h3>🗑️ Gerenciar Sorteios</h3>
+            <div class="lista-usuarios" id="listaSorteiosADM"></div>
+
             <h3>👥 Gerenciar Usuários</h3>
-            <div class="lista-usuarios" id="listaUsuariosADM">
-                <!-- Lista de usuários -->
-            </div>
+            <div class="lista-usuarios" id="listaUsuariosADM"></div>
 
             <button class="btn-close" onclick="fecharModal('modalPainelADM')">Fechar Painel</button>
         </div>
@@ -1109,6 +1270,7 @@
         // Dados do sistema
         let usuarios = JSON.parse(localStorage.getItem('usuarios')) || [];
         let sorteios = JSON.parse(localStorage.getItem('sorteios')) || [];
+        let marcas = JSON.parse(localStorage.getItem('marcas')) || [];
         let usuarioLogado = JSON.parse(localStorage.getItem('usuarioLogado')) || null;
         let admLogado = false;
         let chatAtual = null;
@@ -1176,6 +1338,16 @@
             localStorage.setItem('sorteios', JSON.stringify(sorteios));
         }
 
+        // Inicializar marcas de exemplo
+        if (marcas.length === 0) {
+            marcas = [
+                { id: 1, nome: 'Nike', imagem: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=100&h=100&fit=crop' },
+                { id: 2, nome: 'Apple', imagem: 'https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?w=100&h=100&fit=crop' },
+                { id: 3, nome: 'Samsung', imagem: 'https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=100&h=100&fit=crop' }
+            ];
+            localStorage.setItem('marcas', JSON.stringify(marcas));
+        }
+
         // Garantir que todos os sorteios tenham as propriedades necessárias
         sorteios.forEach(sorteio => {
             if (!sorteio.chat) sorteio.chat = [];
@@ -1192,6 +1364,30 @@
         });
         localStorage.setItem('sorteios', JSON.stringify(sorteios));
 
+        // Função para carregar marcas no rodapé
+        function carregarMarcasRodape() {
+            const carrossel = document.getElementById('marcasCarrossel');
+            
+            if (marcas.length === 0) {
+                carrossel.innerHTML = '<div class="marca-item"><div class="marca-imagem-container"><span class="marca-imagem-placeholder">🌟</span></div><div class="marca-nome">Seja um parceiro!</div></div>';
+                return;
+            }
+
+            // Duplicar marcas para efeito infinito
+            const marcasDuplicadas = [...marcas, ...marcas];
+            
+            carrossel.innerHTML = marcasDuplicadas.map(marca => `
+                <div class="marca-item">
+                    <div class="marca-imagem-container">
+                        ${marca.imagem ? 
+                            `<img src="${marca.imagem}" alt="${marca.nome}" onerror="this.parentElement.innerHTML='<span class=\\'marca-imagem-placeholder\\'>🏢</span>'">` : 
+                            '<span class="marca-imagem-placeholder">🏢</span>'}
+                    </div>
+                    <div class="marca-nome">${marca.nome}</div>
+                </div>
+            `).join('');
+        }
+
         // Função para verificar e realizar sorteios
         function verificarSorteios() {
             const agora = new Date();
@@ -1202,7 +1398,6 @@
                     const dataHoraSorteio = new Date(`${sorteio.dataSorteio}T${sorteio.horaSorteio}:00`);
                     
                     if (agora >= dataHoraSorteio) {
-                        // Realizar o sorteio
                         realizarSorteioAutomatico(sorteio);
                         houveAlteracao = true;
                     }
@@ -1216,10 +1411,8 @@
         }
 
         function realizarSorteioAutomatico(sorteio) {
-            // Gerar número vencedor aleatório
             const numeroVencedor = Math.floor(Math.random() * 1000000) + 1;
             
-            // Encontrar o participante com o número mais próximo
             let vencedor = null;
             let menorDiferenca = Infinity;
             
@@ -1235,7 +1428,6 @@
             sorteio.vencedor = vencedor;
             sorteio.realizado = true;
             
-            // Adicionar mensagem no chat
             const mensagemSistema = {
                 tipo: 'sistema',
                 texto: `🎉 SORTEIO REALIZADO! Número sorteado: ${numeroVencedor}. Vencedor: ${vencedor || 'Nenhum participante'} 🏆`,
@@ -1244,7 +1436,6 @@
             sorteio.chat.push(mensagemSistema);
         }
 
-        // Funções de utilidade
         function atualizarInterface() {
             const btnLogin = document.getElementById('btnLogin');
             const btnSair = document.getElementById('btnSair');
@@ -1278,7 +1469,6 @@
                 
                 let conteudoExtra = '';
                 
-                // Mostrar contador ou resultado
                 if (sorteio.realizado) {
                     conteudoExtra = `
                         <div class="vencedor-anuncio">
@@ -1311,7 +1501,6 @@
                     }
                 }
                 
-                // Mostrar número da sorte do usuário
                 let numeroSorteHTML = '';
                 if (usuarioLogado && sorteio.numerosSorte[usuarioLogado.usuario]) {
                     numeroSorteHTML = `
@@ -1365,6 +1554,33 @@
             return `${partes[2]}/${partes[1]}/${partes[0]}`;
         }
 
+        function carregarListaMarcasADM() {
+            const lista = document.getElementById('listaMarcasADM');
+            lista.innerHTML = '<h4>Marcas Cadastradas:</h4>';
+            
+            if (marcas.length === 0) {
+                lista.innerHTML += '<p style="color: #666; text-align: center;">Nenhuma marca cadastrada.</p>';
+                return;
+            }
+            
+            marcas.forEach(marca => {
+                const item = document.createElement('div');
+                item.className = 'marca-admin-item';
+                item.innerHTML = `
+                    <div class="marca-admin-info">
+                        <div class="marca-admin-miniatura">
+                            ${marca.imagem ? 
+                                `<img src="${marca.imagem}" alt="${marca.nome}" onerror="this.innerHTML='🏢'">` : 
+                                '🏢'}
+                        </div>
+                        <strong>${marca.nome}</strong>
+                    </div>
+                    <button class="btn-excluir" onclick="excluirMarca(${marca.id})">🗑️ Excluir</button>
+                `;
+                lista.appendChild(item);
+            });
+        }
+
         function carregarListaADM() {
             const listaSorteios = document.getElementById('listaSorteiosADM');
             listaSorteios.innerHTML = '<h4>Sorteios Ativos:</h4>';
@@ -1404,6 +1620,48 @@
                 `;
                 listaUsuarios.appendChild(item);
             });
+        }
+
+        function adicionarMarca() {
+            const nome = document.getElementById('marcaNome').value;
+            const imagem = document.getElementById('marcaImagem').value;
+            const mensagemDiv = document.getElementById('mensagemADM');
+
+            if (!nome) {
+                mensagemDiv.innerHTML = '<div class="mensagem mensagem-erro">Digite o nome da marca!</div>';
+                return;
+            }
+
+            const novaMarca = {
+                id: Date.now(),
+                nome: nome,
+                imagem: imagem
+            };
+
+            marcas.push(novaMarca);
+            localStorage.setItem('marcas', JSON.stringify(marcas));
+            
+            mensagemDiv.innerHTML = '<div class="mensagem mensagem-sucesso">Marca adicionada com sucesso!</div>';
+            
+            document.getElementById('marcaNome').value = '';
+            document.getElementById('marcaImagem').value = '';
+            
+            carregarMarcasRodape();
+            carregarListaMarcasADM();
+            
+            setTimeout(() => {
+                mensagemDiv.innerHTML = '';
+            }, 2000);
+        }
+
+        function excluirMarca(id) {
+            if (confirm('Tem certeza que deseja excluir esta marca?')) {
+                marcas = marcas.filter(m => m.id !== id);
+                localStorage.setItem('marcas', JSON.stringify(marcas));
+                carregarMarcasRodape();
+                carregarListaMarcasADM();
+                alert('Marca excluída com sucesso!');
+            }
         }
 
         function abrirLogin() {
@@ -1551,6 +1809,7 @@
                 document.getElementById('modalLoginADM').style.display = 'block';
             } else {
                 carregarListaADM();
+                carregarListaMarcasADM();
                 document.getElementById('modalPainelADM').style.display = 'block';
             }
         }
@@ -1566,6 +1825,7 @@
                 setTimeout(() => {
                     fecharModal('modalLoginADM');
                     carregarListaADM();
+                    carregarListaMarcasADM();
                     document.getElementById('modalPainelADM').style.display = 'block';
                     document.getElementById('admUsuario').value = '';
                     document.getElementById('admSenha').value = '';
@@ -1754,11 +2014,9 @@
                 usuarioLogado.creditos -= sorteio.valorInscricao;
                 sorteio.participantes.push(usuarioLogado.usuario);
                 
-                // Gerar número da sorte aleatório
                 const numeroSorte = Math.floor(Math.random() * 1000000) + 1;
                 sorteio.numerosSorte[usuarioLogado.usuario] = numeroSorte;
                 
-                // Adicionar mensagem no chat
                 const mensagemSistema = {
                     tipo: 'sistema',
                     texto: `${usuarioLogado.usuario} entrou no sorteio! Número da sorte: ${numeroSorte} 🎲`,
@@ -1860,7 +2118,6 @@
                         </div>
                     `;
                 } else if (msg.isADM) {
-                    // Mensagem do ADM - VERMELHA COM COROA
                     return `
                         <div class="chat-mensagem chat-mensagem-adm">
                             <div class="chat-mensagem-nome">
@@ -1915,7 +2172,7 @@
                 usuario: usuarioLogado.usuario,
                 texto: texto,
                 hora: new Date().toLocaleTimeString(),
-                isADM: isADM(usuarioLogado.usuario) // Marcar se é mensagem do ADM
+                isADM: isADM(usuarioLogado.usuario)
             };
             
             sorteio.chat.push(novaMensagem);
@@ -1947,6 +2204,7 @@
         // Inicializar
         atualizarInterface();
         carregarSorteios();
+        carregarMarcasRodape();
         
         // Configurar data mínima para o campo de data
         const hoje = new Date().toISOString().split('T')[0];
